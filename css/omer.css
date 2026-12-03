@@ -1,0 +1,17 @@
+/* Omer Kamal: cyber-blue accents on top of the base theme */
+:root{
+  --teal:#0891b2; --teal-2:#0e7490; --sun:#2563eb; --sun-2:#4f46e5; --violet:#7c3aed;
+  --grad:linear-gradient(100deg,#2563eb 0%,#4f46e5 45%,#06b6d4 100%);
+}
+.org-name{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-head);font-weight:600;font-size:1.02rem;color:var(--heading);padding:10px 16px;border:1px solid var(--border);border-radius:999px;background:#fff;white-space:nowrap}
+.org-name i{color:var(--sun)}
+.org-ico{display:grid;place-items:center;width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff;font-size:1.6rem}
+.code-note{margin-top:10px;font-size:.85rem;color:var(--muted);text-align:center}
+.profile-photo{object-position:center 22%}
+.p-media img[src$=".svg"],.g-item img[src$=".svg"]{object-fit:cover;background:#0b1220}
+.status-pill{max-width:100%}
+@media (max-width:640px){.org-name{font-size:.85rem;padding:7px 12px}.status-pill{font-size:.78rem}}
+@media (max-width:900px){.float-badge{display:none}}
+.focus-card li::before{content:"▹";color:var(--c)}
+.g-item img[src$=".svg"]{object-fit:contain}
+.tl-head .org-ico{width:64px;height:64px;flex:0 0 64px}

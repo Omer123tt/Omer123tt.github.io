@@ -1,186 +1,568 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Omer Kamal – IoT Security</title>
-<meta name="description" content="Omer Kamal Mohammed Abdalrhman – IoT security researcher. Lightweight intrusion detection with feature selection; first-author paper in Springer LNNS.">
-<meta property="og:title" content="Omer Kamal – IoT Security">
-<meta property="og:description" content="Lightweight intrusion detection for IoT: 99.89% accuracy with 10 features.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omer Kamal | IoT Security Researcher · Intrusion Detection · Cybersecurity</title>
+  <meta name="description" content="Omer Kamal Mohammed Abdalrhman: IoT security researcher. First-author Springer paper on lightweight IoT intrusion detection, 99.89% accuracy with 10 features." />
+  <meta property="og:title" content="Omer Kamal | Detect. Defend. Secure IoT." />
+  <meta property="og:description" content="IoT security researcher · Intrusion detection · Machine learning for cybersecurity." />
+  <meta property="og:image" content="images/omer-studio.jpg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/light.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/omer.css" />
 </head>
-<body data-mode="research">
+<body>
+  <!-- Animated IoT network background -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-<nav aria-label="Main"><div class="wrap">
-  <a class="mark" href="#top"><img src="images/profile.jpg" alt="" width="34" height="34"><span>Omer Kamal</span></a>
-  <span class="links"><a href="#research">Research</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#certs">Certificates</a><a href="#education">Education</a><a href="#contact">Contact</a></span>
-  <span class="seg" role="group" aria-label="Show the page for"><button data-m="research" aria-pressed="true">Professors</button><button data-m="pro" aria-pressed="false">Employers</button></span>
-</div></nav>
-
-<header class="band" id="top"><div class="wrap">
-  <div class="hero">
-    <div>
-      <div class="status"><i></i><span class="only-r">Applying for a research Master's, 2027</span><span class="only-p">Open to cybersecurity roles</span></div>
-      <h1 class="name">Omer Kamal</h1>
-      <p class="role">IoT security researcher. B.Tech in Computer Science and Engineering (IoT and Cybersecurity), 2026.</p>
-      <div class="statement only-r">
-        <p>Every new sensor, camera and smart meter is one more way into a network, and most of them are too small to run normal security software.</p>
-        <p>I design intrusion detection that fits on those devices. My first paper, in press with Springer, caught attacks in IoT traffic with 99.89% accuracy using only 10 features. I come from Sudan, where much of what is rebuilt will run on cheap connected devices, and I want to help keep them safe.</p>
+  <!-- ================= NAVBAR ================= -->
+  <header class="nav" id="nav">
+    <a href="#home" class="logo"><img src="images/omer-studio.jpg" alt="Omer Kamal" class="logo-avatar" /><span class="logo-text"><span class="logo-name">Omer Kamal <span class="accent">|</span> <span class="logo-sub">Portfolio</span></span></span></a>
+    <nav class="nav-links" id="navLinks">
+      <div class="nav-drop" id="navDrop" data-group="about,focus">
+        <button class="nav-drop-btn" id="navDropBtn" type="button" aria-haspopup="true" aria-expanded="false">About <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="nav-drop-menu">
+          <a href="#about"><i class="fa-solid fa-user"></i> Who I Am</a>
+          <a href="#focus"><i class="fa-solid fa-bullseye"></i> Focus Areas</a>
+        </div>
       </div>
-      <div class="statement only-p">
-        <p>Cybersecurity graduate specialising in IoT security and threat detection.</p>
-        <p>Research in machine-learning intrusion detection, a cybersecurity internship at Pinnacle Labs, and certificates from Palo Alto Networks and IBM. I am looking for a first role in security operations or IoT security, and I have a growing interest in GRC and ISO 27001.</p>
+      <a href="#skills">Skills</a>
+      <div class="nav-drop" data-group="research,projects,experience">
+        <button class="nav-drop-btn" type="button" aria-haspopup="true" aria-expanded="false">Work <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="nav-drop-menu">
+          <a href="#research"><i class="fa-solid fa-flask"></i> Research &amp; Publication</a>
+          <a href="#projects"><i class="fa-solid fa-diagram-project"></i> Projects</a>
+          <a href="#experience"><i class="fa-solid fa-briefcase"></i> Experience</a>
+        </div>
       </div>
-      <div class="cta">
-        <a class="btn p" href="#contact">Contact me</a>
-        <a class="btn" href="cv/Omer_Kamal_CV.pdf">Download CV</a>
-        <a class="btn" href="#research">See the research</a>
+      <a href="#education">Education</a>
+      <a href="#contact" class="btn btn-sm btn-primary">Contact Me</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="home">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <div class="status-pill"><span class="pulse"></span> Open to a research Master's (2027) and cybersecurity roles</div>
+        <h1>Detect.<br /><span class="grad">Defend.</span><br />Secure IoT.</h1>
+        <p class="hero-role">
+          <span id="typed"></span><span class="caret">|</span>
+        </p>
+        <blockquote class="hero-sub hero-quote">
+          <i class="fa-solid fa-quote-left"></i>
+          Every new camera, sensor and smart meter is one more door into a network, and most of them are too small to run
+          normal security software. I build intrusion detection that is light enough to run on those devices. My first paper,
+          in press with Springer, catches attacks in IoT traffic with 99.89% accuracy using only 10 features. I come from Sudan,
+          where much of what is rebuilt will run on cheap connected devices, and I want to help keep them safe.<i class="fa-solid fa-quote-right quote-close"></i>
+          <strong class="quote-tagline">Small devices deserve real security.</strong>
+        </blockquote>
+        <div class="hero-cta">
+          <a href="#contact" class="btn btn-primary"><i class="fa-solid fa-envelope"></i> Contact Me</a>
+          <a href="#research" class="btn btn-ghost"><i class="fa-solid fa-flask"></i> See My Research</a>
+          <a href="cv/Omer_Kamal_CV.pdf" class="btn btn-ghost" download><i class="fa-solid fa-file-arrow-down"></i> Download CV</a>
+        </div>
+        <div class="socials">
+          <a href="https://www.linkedin.com/in/omer-kamal-mohammed-abdalrhman-773986204" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="https://github.com/Omer123tt" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          <a href="mailto:omekmhd@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="photo-ring">
+          <div class="photo-orbit"></div>
+          <img src="images/omer-studio.jpg" alt="Omer Kamal" class="profile-photo" />
+          <div class="float-badge b1"><i class="fa-solid fa-shield-halved"></i> 99.89% detection</div>
+          <div class="float-badge b2"><i class="fa-solid fa-book-open"></i> Springer author</div>
+          <div class="float-badge b3"><i class="fa-solid fa-microchip"></i> IoT security</div>
+          <div class="float-badge b4"><i class="fa-solid fa-brain"></i> ML for security</div>
+        </div>
       </div>
     </div>
-    <div class="portrait">
-      <img src="images/profile.jpg" alt="Portrait of Omer Kamal" width="520" height="669">
-      <div class="chip c1"><b>99.89%</b>detection accuracy</div>
-      <div class="chip c2"><b>Springer</b>first-author paper</div>
-      <div class="chip c3"><b>10</b>features only</div>
+
+    <!-- Stats -->
+    <div class="container stats">
+      <div class="stat"><span class="num" data-count="99.89" data-dec="2" data-suffix="%">0</span><span class="lbl">Detection accuracy, UNSW Bot-IoT</span></div>
+      <div class="stat"><span class="num" data-count="10">0</span><span class="lbl">Features kept by consensus selection</span></div>
+      <div class="stat"><span class="num" data-count="0.087" data-dec="3" data-suffix=" ms">0</span><span class="lbl">Detection time per traffic sample</span></div>
+      <div class="stat"><span class="num" data-count="34">0</span><span class="lbl">Attack classes in final-year project</span></div>
+      <div class="stat"><span class="num" data-count="8.09" data-dec="2">0</span><span class="lbl">CGPA, with 10/10 in final semester</span></div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS MARQUEE ================= -->
+  <div class="hire-strip">
+    <div class="marquee">
+      <span>🛡️ IoT Intrusion Detection</span><span>🧠 Machine Learning for Security</span>
+      <span>🐜 Ant Colony · Grey Wolf · PSO Feature Selection</span><span>⚡ Lightweight 1D-CNN Models</span>
+      <span>🐍 Python · scikit-learn · C · Java · Linux</span><span>📋 GRC &amp; ISO 27001 (learning)</span>
+      <span>🛡️ IoT Intrusion Detection</span><span>🧠 Machine Learning for Security</span>
+      <span>🐜 Ant Colony · Grey Wolf · PSO Feature Selection</span><span>⚡ Lightweight 1D-CNN Models</span>
+      <span>🐍 Python · scikit-learn · C · Java · Linux</span><span>📋 GRC &amp; ISO 27001 (learning)</span>
     </div>
   </div>
-  <div class="stats">
-    <div><strong>99.89%</strong><span>accuracy on Bot-IoT</span></div>
-    <div><strong>0.087 ms</strong><span>per traffic sample</span></div>
-    <div><strong>34</strong><span>attack classes, final project</span></div>
-    <div><strong>8.09</strong><span>CGPA, 10/10 final semester</span></div>
-    <div><strong>3</strong><span>languages: Arabic, English, German</span></div>
-  </div>
-</div></header>
 
-<section class="band" style="padding-top:0" aria-labelledby="striph"><div class="wrap">
-  <figure class="strip">
-    <h2 id="striph">What my research does, in one picture</h2>
-    <p class="mute" style="margin:0;max-width:60ch">IoT traffic arrives with dozens of measurements per connection. Most of them add cost, not accuracy. My work finds the few that matter.</p>
-    <div class="cols" id="cols" aria-hidden="true"></div>
-    <div class="read">
-      <div><div class="count" id="count">39 features</div><p>CICIoT2023, final-year project. Filter, embedded and swarm selectors vote, and the 15 strongest features stay.</p></div>
-      <div><strong>90.7%</strong><p>accuracy, 34 classes</p></div>
-      <div><strong>89.4%</strong><p>weighted F1</p></div>
-      <div><strong>1D-CNN</strong><p>lightweight model</p></div>
-    </div>
-    <button class="again" id="again" type="button">Run the selection again</button>
-    <p style="margin:4px 0 0;font-size:13px" class="mute">Bar heights and positions are illustrative; the counts and scores are from the project report.</p>
-  </figure>
-</div></section>
-
-<main>
-<section class="band sec" id="focus"><div class="wrap two">
-  <div class="head"><h2>What I work on</h2></div>
-  <div class="focus">
-    <div><h3>IoT intrusion detection</h3><p>Spotting botnet, DDoS and scanning traffic on networks of small devices.</p></div>
-    <div><h3>Feature selection</h3><p>Ant Colony, Grey Wolf and Particle Swarm optimisation to keep only the measurements that matter.</p></div>
-    <div><h3>Lightweight deep learning</h3><p>Compact 1D-CNN and MLP models that classify many attack types at low cost.</p></div>
-    <div><h3>Governance and compliance</h3><p>Learning GRC and ISO 27001, so that detection fits into how organisations manage risk.</p></div>
-  </div>
-</div></section>
-
-<section class="band sec" id="research"><div class="wrap two">
-  <div class="head"><h2>Research</h2></div>
-  <div>
-    <article class="item">
-      <h3>A Lightweight and Adaptive Intrusion Detection Framework for IoT Using Smart Feature Selection</h3>
-      <p class="meta">First author, with Raj Vikram, Mhamad Bakro and Hussein Dawod. IC2NS² 2026, Springer Lecture Notes in Networks and Systems, in press. Accepted December 2025, presented January 2026.</p>
-      <p>Random Forest, Ant Colony Optimization and Grey Wolf Optimizer rank the traffic features independently. Only the features they agree on are kept, and a Logistic Regression classifier makes the decision, which keeps the model small enough for edge devices.</p>
-      <div class="fig"><div><strong>99.89%</strong><span>accuracy, UNSW Bot-IoT</span></div><div><strong>10</strong><span>features kept</span></div><div><strong>0.087 ms</strong><span>per sample</span></div></div>
-    </article>
-    <article class="item">
-      <h3>Lightweight Deep Learning-Based IoT Intrusion Detection</h3>
-      <p class="meta">B.Tech major project, March 2026, with Abubakar Yusuf. Supervised by Dr. Raj Vikram.</p>
-      <p>A multi-stage pipeline on CICIoT2023 with 34 attack classes. Filter, embedded and swarm selectors (PSO, ACO, GWO) are combined by Borda voting, cutting 39 features to 15 before a compact 1D-CNN classifies the traffic: 90.7% accuracy and 89.4% weighted F1.</p>
-    </article>
-    <article class="item">
-      <h3>Undergraduate researcher, IoT intrusion detection</h3>
-      <p class="meta">C.V. Raman Global University, 2025 to January 2026. Supervisor: Dr. Mhamad Bakro.</p>
-      <p>Designed the consensus feature-selection method, ran the experiments and wrote the paper.</p>
-      <div class="links-row"><a href="https://github.com/Omer123tt">Code on GitHub</a></div>
-    </article>
-  </div>
-</div></section>
-
-<section class="band sec" id="experience"><div class="wrap two">
-  <div class="head"><h2>Experience</h2></div>
-  <div>
-    <article class="item">
-      <h3>Cybersecurity intern, Pinnacle Labs</h3>
-      <p class="meta">July to August 2025, virtual</p>
-      <p>Practical tasks in threat detection, security analysis and incident response. Certificate awarded with commendable performance.</p>
-    </article>
-    <article class="item">
-      <h3>Volunteering in Sudan</h3>
-      <ul>
-        <li>Maarif Organization: flood relief and COVID-19 support, 2020</li>
-        <li>Community education volunteer, 2019</li>
-      </ul>
-    </article>
-  </div>
-</div></section>
-
-<section class="band sec" id="skills"><div class="wrap two">
-  <div class="head"><h2>Skills</h2></div>
-  <div class="sk" id="sk"></div>
-</div></section>
-
-<section class="band sec" id="certs"><div class="wrap two">
-  <div class="head"><h2>Certificates</h2></div>
-  <div>
-    <table class="cert"><tbody id="certrows"></tbody></table>
-    <p class="meta" style="margin-top:16px">Also in January 2026: UNITAR courses on anticorruption, sustainability reporting and eco-innovation; YALI courses on governance and leadership; FAO courses on rural poverty and impact evaluation.</p>
-  </div>
-</div></section>
-
-<section class="band sec" id="projects"><div class="wrap two">
-  <div class="head"><h2>Other projects</h2></div>
-  <div id="projrows"></div>
-</div></section>
-
-<section class="band sec" id="education"><div class="wrap two">
-  <div class="head"><h2>Education</h2></div>
-  <div class="edu">
-    <img src="images/cgu.png" alt="C.V. Raman Global University logo" width="72" height="72">
-    <div>
-      <h3 style="font-size:21px">B.Tech in Computer Science and Engineering, IoT and Cybersecurity</h3>
-      <p class="meta">C.V. Raman Global University, Bhubaneswar, India. September 2022 to June 2026.</p>
-      <p style="margin:6px 0;max-width:66ch">CGPA 8.09/10, with 10/10 in the final semester. Full academic scholarship from 2024. Taught in English.</p>
+  <!-- ================= ORGANISATIONS ================= -->
+  <div class="org-strip">
+    <div class="container">
+      <p class="org-title">Where I studied, published and trained</p>
+      <div class="org-logos">
+        <a href="https://cgu-odisha.ac.in/" target="_blank" rel="noopener" title="C. V. Raman Global University"><img src="images/cgu.png" alt="C. V. Raman Global University logo" /></a>
+        <span class="org-name"><i class="fa-solid fa-book-open"></i> Springer LNNS</span>
+        <span class="org-name"><i class="fa-solid fa-shield-halved"></i> Palo Alto Networks</span>
+        <span class="org-name"><i class="fa-solid fa-laptop-code"></i> IBM</span>
+        <span class="org-name"><i class="fa-solid fa-bug"></i> MNIT Jaipur</span>
+        <span class="org-name"><i class="fa-solid fa-globe"></i> Internet Society</span>
+        <span class="org-name"><i class="fa-solid fa-user-shield"></i> Pinnacle Labs</span>
+      </div>
     </div>
   </div>
-</div></section>
 
-<section class="band sec" id="contact"><div class="wrap two">
-  <div class="head"><h2>Contact</h2><p>Email is the quickest way to reach me.</p></div>
-  <div>
-    <p class="mail">omekmhd@gmail.com</p>
-    <div class="cta" style="margin-top:12px">
-      <a class="btn p" href="mailto:omekmhd@gmail.com">Write an email</a>
-      <button class="btn" id="copy" type="button">Copy address</button>
-      <a class="btn" href="cv/Omer_Kamal_CV.pdf">Download CV</a>
-      <a class="btn" href="https://www.linkedin.com/in/omer-kamal-mohammed-abdalrhman-773986204">LinkedIn</a>
-      <a class="btn" href="https://github.com/Omer123tt">GitHub</a>
+  <!-- ================= ABOUT ================= -->
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">About me</span>
+        <h2>The researcher who makes security <span class="grad">small enough to fit</span></h2>
+      </div>
+      <div class="about-wrap reveal">
+        <p class="about-lead">
+          I am a <strong>Computer Science and Engineering graduate (IoT and Cybersecurity)</strong> from
+          <strong>C.V. Raman Global University</strong>, India, class of 2026, with a CGPA of <strong>8.09</strong> and a perfect
+          <strong>10/10</strong> in my final semester. My research is on <strong>intrusion detection for IoT networks</strong>:
+          finding the few traffic measurements that really separate attacks from normal traffic, so detection can run on
+          devices with very little memory and power.
+        </p>
+        <div class="about-points">
+          <article class="about-point">
+            <div class="ap-icon"><i class="fa-solid fa-microchip"></i></div>
+            <h3>Research that ships light</h3>
+            <p>I combine <strong>swarm optimisation and machine learning</strong> to shrink detection models:</p>
+            <ul>
+              <li>Random Forest, Ant Colony and Grey Wolf vote on features</li>
+              <li>Only the features they agree on are kept</li>
+              <li>A small classifier decides in <strong>0.087 ms</strong> per sample</li>
+            </ul>
+          </article>
+          <article class="about-point">
+            <div class="ap-icon"><i class="fa-solid fa-user-shield"></i></div>
+            <h3>Hands-on security</h3>
+            <p>Beyond research, I trained on the defensive side:</p>
+            <ul>
+              <li>Cybersecurity internship at <strong>Pinnacle Labs</strong>: threat detection and incident response</li>
+              <li>40-hour <strong>malware analysis</strong> programme, MNIT Jaipur</li>
+              <li>Growing interest in <strong>GRC and ISO 27001</strong></li>
+            </ul>
+          </article>
+          <article class="about-point">
+            <div class="ap-icon"><i class="fa-solid fa-award"></i></div>
+            <h3>Credentials</h3>
+            <ul>
+              <li><strong>First-author paper</strong>, IC2NS² 2026, Springer LNNS (in press)</li>
+              <li><strong>Full academic scholarship</strong>, CGU (from 2024)</li>
+              <li>Palo Alto Networks and IBM cybersecurity certificates</li>
+              <li>Internet Society, Systems Security sub-track (2026)</li>
+            </ul>
+          </article>
+        </div>
+      </div>
     </div>
-    <p class="meta" id="copied" aria-live="polite"></p>
+  </section>
+
+  <!-- ================= FOCUS AREAS ================= -->
+  <section class="section alt" id="focus">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">What I work on</span>
+        <h2>Four focus areas. <span class="grad">One goal: IoT networks that can defend themselves.</span></h2>
+      </div>
+      <div class="focus-grid">
+        <article class="focus-card reveal" style="--c: var(--teal)">
+          <div class="focus-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3>IoT Intrusion Detection</h3>
+          <p>Spotting attacks on networks of small connected devices before they spread.</p>
+          <ul>
+            <li>Botnet, DDoS, scanning and spoofing traffic</li>
+            <li>Benchmarks: UNSW Bot-IoT and CICIoT2023</li>
+            <li>Multi-class detection, up to 34 attack classes</li>
+            <li>Evaluation with accuracy, weighted F1 and latency</li>
+          </ul>
+        </article>
+        <article class="focus-card reveal" style="--c: var(--violet)">
+          <div class="focus-icon"><i class="fa-solid fa-filter"></i></div>
+          <h3>Smart Feature Selection</h3>
+          <p>Keeping only the measurements that matter, so models stay small and fast.</p>
+          <ul>
+            <li>Ant Colony Optimization (ACO)</li>
+            <li>Grey Wolf Optimizer (GWO) and Particle Swarm (PSO)</li>
+            <li>Consensus and Borda voting across selectors</li>
+            <li>39 → 15 and 10-feature models</li>
+          </ul>
+        </article>
+        <article class="focus-card reveal" style="--c: var(--sun)">
+          <div class="focus-icon"><i class="fa-solid fa-brain"></i></div>
+          <h3>Lightweight Machine Learning</h3>
+          <p>Models that classify attacks accurately at a cost edge devices can afford.</p>
+          <ul>
+            <li>Compact 1D-CNN and MLP models</li>
+            <li>Logistic Regression for fast decisions</li>
+            <li>Handling imbalanced attack data</li>
+            <li>Python, scikit-learn, Jupyter, Colab</li>
+          </ul>
+        </article>
+        <article class="focus-card reveal" style="--c: #16a34a">
+          <div class="focus-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+          <h3>Governance &amp; Compliance</h3>
+          <p>Learning how detection fits into the way organisations manage risk.</p>
+          <ul>
+            <li>GRC fundamentals and ISO 27001 (learning)</li>
+            <li>UNITAR courses on anticorruption</li>
+            <li>Sustainability reporting (UNITAR/UNCTAD)</li>
+            <li>YALI governance and leadership courses</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SKILLS ================= -->
+  <section class="section" id="skills">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Toolbox</span>
+        <h2>Technical <span class="grad">skills</span></h2>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card reveal">
+          <h3><i class="fa-solid fa-shield-halved"></i> Security</h3>
+          <div class="bar" data-w="90"><span>Intrusion detection (IDS)</span></div>
+          <div class="bar" data-w="85"><span>IoT security</span></div>
+          <div class="bar" data-w="80"><span>Network security</span></div>
+          <div class="bar" data-w="75"><span>Threat detection &amp; incident response</span></div>
+          <div class="bar" data-w="70"><span>Malware analysis</span></div>
+          <div class="bar" data-w="65"><span>Cryptography</span></div>
+        </div>
+        <div class="skill-card reveal">
+          <h3><i class="fa-solid fa-brain"></i> Machine Learning</h3>
+          <div class="bar" data-w="90"><span>Feature selection</span></div>
+          <div class="bar" data-w="85"><span>Metaheuristics: ACO · GWO · PSO</span></div>
+          <div class="bar" data-w="80"><span>scikit-learn &amp; model evaluation</span></div>
+          <div class="bar" data-w="75"><span>Deep learning: 1D-CNN · MLP</span></div>
+          <div class="bar" data-w="75"><span>Imbalanced data</span></div>
+        </div>
+        <div class="skill-card reveal">
+          <h3><i class="fa-solid fa-code"></i> Programming &amp; Tools</h3>
+          <div class="bar" data-w="90"><span>Python</span></div>
+          <div class="bar" data-w="75"><span>C · C++</span></div>
+          <div class="bar" data-w="75"><span>Java</span></div>
+          <div class="bar" data-w="70"><span>SQL</span></div>
+          <div class="bar" data-w="75"><span>Linux · Git · GitHub</span></div>
+          <div class="bar" data-w="85"><span>Jupyter · Google Colab · VS Code</span></div>
+        </div>
+      </div>
+
+      <div class="soft-skills reveal">
+        <div><i class="fa-solid fa-magnifying-glass-chart"></i><strong>Analytical thinking</strong><span>Turns large traffic datasets into a few clear signals.</span></div>
+        <div><i class="fa-solid fa-pen-nib"></i><strong>Research writing</strong><span>Wrote and presented a Springer conference paper.</span></div>
+        <div><i class="fa-solid fa-people-group"></i><strong>Teamwork</strong><span>Final-year project built in a two-person team.</span></div>
+        <div><i class="fa-solid fa-hand-holding-heart"></i><strong>Community service</strong><span>Education, COVID-19 and flood-relief volunteer in Sudan.</span></div>
+        <div><i class="fa-solid fa-language"></i><strong>Languages</strong><span>Arabic (native) · English (fluent) · German (basic).</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESEARCH ================= -->
+  <section class="section alt" id="research">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Research &amp; publication</span>
+        <h2>Where swarm intelligence meets <span class="grad">IoT security</span></h2>
+      </div>
+      <div class="research-grid">
+        <article class="pub-card reveal">
+          <div class="pub-badge"><i class="fa-solid fa-book-open"></i> Springer LNNS · first author</div>
+          <h3>A Lightweight and Adaptive Intrusion Detection Framework for IoT Using Smart Feature Selection</h3>
+          <p>With <strong>Raj Vikram, Mhamad Bakro and Hussein Dawod</strong>. IC2NS² 2026, Springer Lecture Notes in Networks and Systems, in press.
+            Accepted December 2025, presented January 2026. Random Forest, Ant Colony Optimization and Grey Wolf Optimizer rank the features
+            independently; only the features they agree on are kept, and Logistic Regression makes the decision.</p>
+          <div class="ai-link"><i class="fa-solid fa-link"></i> <strong>Result:</strong> 99.89% accuracy on UNSW Bot-IoT with only 10 features and 0.087 ms per sample, small enough for edge devices.</div>
+          <a href="#projects" class="pub-link" data-open-project="paper"><i class="fa-solid fa-images"></i> See the method in pictures</a>
+        </article>
+        <article class="pub-card reveal">
+          <div class="pub-badge violet"><i class="fa-solid fa-microchip"></i> B.Tech major project</div>
+          <h3>Lightweight Deep Learning-Based IoT Intrusion Detection</h3>
+          <p>March 2026, with Abubakar Yusuf, supervised by <strong>Dr. Raj Vikram</strong>. A multi-stage pipeline on <strong>CICIoT2023</strong> with 34 attack classes:
+            filter, embedded and swarm selectors (PSO, ACO, GWO) are combined by Borda voting, cutting 39 features to 15 before a compact <strong>1D-CNN</strong> classifies the traffic.</p>
+          <div class="ai-link"><i class="fa-solid fa-link"></i> <strong>Result:</strong> 90.7% accuracy and 89.4% weighted F1 across 34 classes.</div>
+          <a href="#projects" class="pub-link" data-open-project="dl"><i class="fa-solid fa-images"></i> See the pipeline</a>
+        </article>
+        <article class="pub-card reveal">
+          <div class="pub-badge teal"><i class="fa-solid fa-flask"></i> Research role</div>
+          <h3>Undergraduate Researcher, IoT Intrusion Detection</h3>
+          <p>C.V. Raman Global University, 2025 to January 2026. Supervisor: <strong>Dr. Mhamad Bakro</strong>. Designed the consensus feature-selection
+            method, ran the experiments and wrote the paper.</p>
+          <div class="ai-link"><i class="fa-solid fa-link"></i> <strong>Code:</strong> <a href="https://github.com/Omer123tt" target="_blank" rel="noopener" class="inline-link">github.com/Omer123tt</a></div>
+        </article>
+      </div>
+
+      <!-- Code block -->
+      <div class="code-block reveal">
+        <div class="code-top"><span></span><span></span><span></span><em>consensus_ids.py</em></div>
+<pre><code><span class="k">from</span> sklearn.ensemble <span class="k">import</span> RandomForestClassifier
+<span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression
+
+<span class="c"># Three selectors rank the traffic features independently</span>
+rf_top  = top_k(RandomForestClassifier().fit(X, y).feature_importances_)
+aco_top = ant_colony_select(X, y)
+gwo_top = grey_wolf_select(X, y)
+
+<span class="c"># Keep only the features they agree on</span>
+keep = consensus(rf_top, aco_top, gwo_top)        <span class="c"># → 10 features</span>
+ids  = LogisticRegression(max_iter=<span class="n">1000</span>).fit(X[keep], y)
+<span class="k">print</span>(ids.score(X_test[keep], y_test))        <span class="c"># 🛡️ 0.9989 on Bot-IoT</span></code></pre>
+      </div>
+      <p class="code-note reveal">Simplified sketch of the method, not the full experiment code.</p>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Portfolio</span>
+        <h2>Selected <span class="grad">projects</span></h2>
+        <p class="lead">Click any project to open its gallery, then click a picture to view it full size.</p>
+      </div>
+      <div class="filters reveal" id="filters">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="research">Research</button>
+        <button class="chip" data-filter="security">Security</button>
+        <button class="chip" data-filter="software">Software</button>
+        <button class="chip" data-filter="community">Community</button>
+      </div>
+      <div class="projects-grid" id="projectsGrid"><!-- Filled by js/main.js --></div>
+    </div>
+  </section>
+
+  <!-- Project modal -->
+  <div class="modal" id="projectModal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-gallery" id="modalGallery"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
   </div>
-</div></section>
-</main>
 
-<footer class="band" style="border-top:1px solid var(--rule);padding-block:24px;padding-bottom:84px"><div class="wrap mute" style="font-size:14px">© 2026 Omer Kamal Mohammed Abdalrhman</div></footer>
+  <!-- ================= EXPERIENCE ================= -->
+  <section class="section alt" id="experience">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Career journey</span>
+        <h2>Experience &amp; <span class="grad">volunteering</span></h2>
+      </div>
 
-<div class="ask">
-  <div class="panel" id="panel" role="dialog" aria-label="Ask about Omer">
-    <header>Ask about Omer<button type="button" id="close" aria-label="Close">×</button></header>
-    <div class="log" id="log"><div class="a">Hi. I can answer short questions about Omer's research, skills and availability. The answers come from this page.</div></div>
-    <div class="sugg" id="sugg"></div>
-    <form id="askf"><input id="q" autocomplete="off" placeholder="Type a question" aria-label="Your question"><button type="submit">Ask</button></form>
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <div class="tl-dot"><i class="fa-solid fa-flask"></i></div>
+          <div class="tl-card">
+            <div class="tl-head">
+              <a class="org-logo" href="https://cgu-odisha.ac.in/" target="_blank" rel="noopener" title="C. V. Raman Global University"><img src="images/cgu.png" alt="CGU logo" /></a>
+              <div>
+                <h3>Undergraduate Researcher, IoT Intrusion Detection</h3>
+                <a class="company" href="https://cgu-odisha.ac.in/" target="_blank" rel="noopener">C.V. Raman Global University <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+              </div>
+              <div class="tl-meta"><span class="date">2025 to Jan 2026</span><span><i class="fa-solid fa-location-dot"></i> Bhubaneswar, India</span></div>
+            </div>
+            <p class="tl-summary">Part-time research under Dr. Mhamad Bakro that led to a first-author Springer paper.</p>
+            <ul>
+              <li><strong>Designed the method:</strong> consensus feature selection with Random Forest, Ant Colony Optimization and Grey Wolf Optimizer.</li>
+              <li><strong>Ran the experiments:</strong> UNSW Bot-IoT, reaching 99.89% accuracy with 10 features and 0.087 ms per sample.</li>
+              <li><strong>Published:</strong> wrote the paper and presented it at IC2NS² 2026 (Springer LNNS, in press).</li>
+            </ul>
+            <div class="tags"><span>Python</span><span>scikit-learn</span><span>ACO</span><span>GWO</span><span>Random Forest</span><span>Bot-IoT</span></div>
+          </div>
+        </div>
+
+        <div class="tl-item reveal">
+          <div class="tl-dot"><i class="fa-solid fa-user-shield"></i></div>
+          <div class="tl-card">
+            <div class="tl-head">
+              <div class="org-logo org-ico"><i class="fa-solid fa-user-shield"></i></div>
+              <div>
+                <h3>Cybersecurity Intern</h3>
+                <span class="company">Pinnacle Labs</span>
+              </div>
+              <div class="tl-meta"><span class="date">Jul to Aug 2025</span><span><i class="fa-solid fa-location-dot"></i> Virtual</span></div>
+            </div>
+            <p class="tl-summary">Four-week virtual internship with practical tasks on the defensive side of security.</p>
+            <ul>
+              <li>Practical tasks and projects in <strong>threat detection</strong>, <strong>security analysis</strong> and <strong>incident response</strong>.</li>
+              <li>Certificate awarded <strong>with commendable performance</strong> (ID PL/2025/JULP1/304).</li>
+            </ul>
+            <div class="tags"><span>Threat detection</span><span>Security analysis</span><span>Incident response</span></div>
+          </div>
+        </div>
+
+        <div class="tl-item reveal">
+          <div class="tl-dot"><i class="fa-solid fa-hand-holding-heart"></i></div>
+          <div class="tl-card">
+            <div class="tl-head">
+              <div class="org-logo org-ico"><i class="fa-solid fa-hand-holding-heart"></i></div>
+              <div>
+                <h3>Volunteer</h3>
+                <span class="company">Maarif Organization &amp; community education, Sudan</span>
+              </div>
+              <div class="tl-meta"><span class="date">2019 to 2020</span><span><i class="fa-solid fa-location-dot"></i> Sudan</span></div>
+            </div>
+            <ul>
+              <li>Flood relief (Aug to Sep 2020) and COVID-19 support (Mar to Aug 2020) with the Maarif Organization.</li>
+              <li>Community education volunteer (Mar to Jul 2019).</li>
+            </ul>
+            <div class="tags"><span>Community</span><span>Relief work</span><span>Education</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EDUCATION ================= -->
+  <section class="section edu-section" id="education">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Education background</span>
+        <h2>Education &amp; <span class="grad">certifications</span></h2>
+        <p class="lead">A computer science degree focused on IoT and cybersecurity, backed by industry certificates and international training.</p>
+      </div>
+      <div class="edu-grid">
+        <div class="edu-card reveal gold">
+          <a class="org-logo" href="https://cgu-odisha.ac.in/" target="_blank" rel="noopener" title="C. V. Raman Global University"><img src="images/cgu.png" alt="CGU logo" /></a>
+          <span class="date">Sep 2022 to Jun 2026</span>
+          <h3><i class="fa-solid fa-user-graduate"></i> B.Tech. Computer Science &amp; Engineering (IoT &amp; Cybersecurity)</h3>
+          <a class="company" href="https://cgu-odisha.ac.in/" target="_blank" rel="noopener">C.V. Raman Global University, Bhubaneswar, India <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+          <p><strong>CGPA 8.09/10</strong> · 10/10 in the final semester</p>
+          <ul>
+            <li>Full academic scholarship (from November 2024)</li>
+            <li>First-author Springer paper (<a href="#research" class="inline-link">see Research</a>)</li>
+            <li>Major project: lightweight deep-learning IoT intrusion detection</li>
+            <li>Taught in English</li>
+          </ul>
+        </div>
+        <div class="edu-card reveal">
+          <span class="date">Certifications</span>
+          <h3><i class="fa-solid fa-certificate" style="color:var(--teal)"></i> Security certificates</h3>
+          <ul>
+            <li>Cybersecurity Professional Certificate &amp; Cybersecurity Foundation, Palo Alto Networks (2024)</li>
+            <li>Network Security Fundamentals, Palo Alto Networks (2024)</li>
+            <li>Cloud Security Fundamentals, Palo Alto Networks (2024)</li>
+            <li>Introduction to Cybersecurity Tools &amp; Cyberattacks, IBM (2024)</li>
+            <li>Malware Analysis programme (40 h), MNIT Jaipur (2025)</li>
+            <li>Cloud Computing, Elite, NPTEL IIT Kharagpur (2025)</li>
+            <li>Systems Security sub-track, Internet Society (2026)</li>
+          </ul>
+        </div>
+        <div class="edu-card reveal">
+          <span class="date">Training, January 2026</span>
+          <h3><i class="fa-solid fa-earth-africa" style="color:var(--violet)"></i> Governance &amp; development</h3>
+          <ul>
+            <li>UNITAR: two courses on anticorruption</li>
+            <li>UNITAR/UNCTAD: SDG sustainability reporting</li>
+            <li>UNITAR/UNEP: eco-innovation</li>
+            <li>YALI: governance, leadership, teamwork, entrepreneurship</li>
+            <li>FAO: five courses on rural poverty and impact evaluation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="section alt" id="contact">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Let's work together</span>
+        <h2>Looking for a researcher who <span class="grad">secures what others overlook?</span></h2>
+        <p class="lead">Research Master's supervision, cybersecurity roles or collaboration. Send me a message; email is the quickest way to reach me.</p>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info reveal">
+          <a class="c-item" href="mailto:omekmhd@gmail.com"><i class="fa-solid fa-envelope"></i><div><strong>Email</strong><span>omekmhd@gmail.com</span></div></a>
+          <a class="c-item" href="https://www.linkedin.com/in/omer-kamal-mohammed-abdalrhman-773986204" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i><div><strong>LinkedIn</strong><span>Connect professionally</span></div></a>
+          <a class="c-item" href="https://github.com/Omer123tt" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i><div><strong>GitHub</strong><span>github.com/Omer123tt</span></div></a>
+          <a class="c-item" href="cv/Omer_Kamal_CV.pdf" download><i class="fa-solid fa-file-arrow-down"></i><div><strong>CV</strong><span>Download PDF</span></div></a>
+          <div class="c-item"><i class="fa-solid fa-language"></i><div><strong>Languages</strong><span>Arabic · English · German (basic)</span></div></div>
+        </div>
+
+        <form class="contact-form reveal" id="contactForm">
+          <div class="row">
+            <label>Your name<input type="text" name="name" required placeholder="Jane Doe" /></label>
+            <label>Your email<input type="email" name="email" required placeholder="jane@university.edu" /></label>
+          </div>
+          <div class="row">
+            <label>University / Company<input type="text" name="company" placeholder="Optional" /></label>
+            <label>Reason
+              <select name="reason">
+                <option>Master's / research supervision</option>
+                <option>Job opportunity</option>
+                <option>Research collaboration</option>
+                <option>Just saying hello</option>
+              </select>
+            </label>
+          </div>
+          <label>Message<textarea name="message" rows="6" required placeholder="Tell me about the position or project…"></textarea></label>
+          <button type="submit" class="btn btn-primary btn-block" id="sendBtn"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+          <p class="form-status" id="formStatus" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <a href="#home" class="logo"><img src="images/omer-studio.jpg" alt="Omer Kamal" class="logo-avatar" />Omer<span class="accent">.</span></a>
+        <p>IoT Security Researcher · Intrusion Detection · ML for Cybersecurity</p>
+      </div>
+      <div class="socials">
+        <a href="https://www.linkedin.com/in/omer-kamal-mohammed-abdalrhman-773986204" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="https://github.com/Omer123tt" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+        <a href="mailto:omekmhd@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+      </div>
+      <p class="copy">© <span id="year"></span> Omer Kamal Mohammed Abdalrhman · Detect. Defend. Secure IoT.</p>
+    </div>
+  </footer>
+
+  <!-- ================= CHATBOT ================= -->
+  <button class="chat-label" id="chatLabel" type="button"><i class="fa-solid fa-comments"></i> Chat with Omer's Assistant</button>
+  <button class="chat-fab" id="chatFab" aria-label="Chat with Omer's Assistant"><i class="fa-solid fa-robot"></i><span class="fab-dot"></span></button>
+  <div class="chat" id="chat" aria-hidden="true">
+    <div class="chat-head">
+      <img src="images/omer-studio.jpg" alt="" />
+      <div><strong>Omer's Virtual Assistant</strong><span><span class="pulse sm"></span> Online · ask me anything</span></div>
+      <button id="chatClose" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-quick" id="chatQuick"></div>
+    <form class="chat-input" id="chatForm">
+      <input type="text" id="chatText" placeholder="Type your question…" autocomplete="off" />
+      <button type="submit" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
   </div>
-  <button type="button" id="open" aria-expanded="false" aria-controls="panel">Ask about Omer</button>
-</div>
 
-<script src="js/main.js"></script>
+  <button class="to-top" id="toTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+  <script src="js/main.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/nav.js"></script>
 </body>
 </html>
