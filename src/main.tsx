@@ -1,7 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
-import "@fontsource-variable/bricolage-grotesque/standard.css";
+// Only the width axis is used ("wdth" 94); this file is much smaller than standard.css.
+import "@fontsource-variable/bricolage-grotesque/wdth.css";
 import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";

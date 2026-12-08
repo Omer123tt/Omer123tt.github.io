@@ -17,7 +17,8 @@ function copyContentFolders(): Plugin {
         if (existsSync(from)) {
           cpSync(from, resolve(import.meta.dirname, "dist", dir), {
             recursive: true,
-            filter: (src) => !src.includes(`${dir === "images" ? "images" : "x"}/projects`),
+            // images/projects: old pictures; profile.jpg: source of profile.webp, not used by the site.
+            filter: (src) => !src.includes(`${dir === "images" ? "images" : "x"}/projects`) && !src.endsWith("profile.jpg"),
           });
         }
       }
@@ -29,5 +30,7 @@ function copyContentFolders(): Plugin {
 // paths work on every page, including /research/... and /cv/.
 export default defineConfig({
   base: "/",
+  // The manifest tells the prerender script which chunks each page needs, to preload them.
+  build: { manifest: true },
   plugins: [react(), tailwindcss(), copyContentFolders()],
 });

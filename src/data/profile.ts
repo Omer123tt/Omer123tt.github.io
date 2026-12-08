@@ -14,10 +14,11 @@ export const profile = {
   location: "Odisha, India · from Sudan",
   headline: "Security small enough to fit.",
   intro:
-    "Every camera, sensor and smart meter on a network is another way in, and most are too small to run normal security software. I build intrusion detection that is light enough to run on them. My first paper, in press with Springer, detects attacks in IoT traffic with 99.89% accuracy using only 10 features.",
+    "Every camera, sensor and smart meter on a network is another way in, and most are too small to run normal security software. I build intrusion detection that is light enough to run on them. My first paper, in press with Springer, classifies IoT traffic with 99.89% accuracy and 93.45% macro F1 using only 10 features.",
   email: "omekmhd@gmail.com",
   cv: "/cv/Omer_Kamal_CV.pdf",
-  photo: { hero: "/images/omer-studio.jpg", about: "/images/profile.jpg" },
+  // hero: full photo (link previews, structured data); avatar: the 48px picture in the hero.
+  photo: { hero: "/images/omer-studio.jpg", avatar: "/images/omer-avatar.webp", about: "/images/profile.webp" },
   socials: {
     linkedin: "https://www.linkedin.com/in/omer-kamal-mohammed-abdalrhman-773986204",
     github: "https://github.com/Omer123tt",
@@ -62,10 +63,10 @@ export const skills: SkillGroup[] = [
     name: "Machine learning",
     items: [
       { name: "Feature selection", usedIn: "Consensus selection, Borda voting" },
-      { name: "Ant Colony · Grey Wolf · PSO", usedIn: "Both research projects" },
+      { name: "Ant Colony · Grey Wolf · PSO", usedIn: "ACO and GWO in both projects; PSO in the B.Tech project (tried in the paper)" },
       { name: "Random Forest, Logistic Regression", usedIn: "Springer paper" },
       { name: "1D-CNN, MLP", usedIn: "B.Tech major project" },
-      { name: "Imbalanced data", usedIn: "CICIoT2023, 34 attack classes" },
+      { name: "Imbalanced data", usedIn: "CICIoT2023, 34 traffic classes" },
       { name: "Model evaluation", usedIn: "Accuracy, weighted F1, latency" },
     ],
   },
@@ -438,7 +439,7 @@ export const governance = [
     nist: "DE.CM Continuous monitoring",
   },
   {
-    work: "Classifying 34 attack types in IoT traffic",
+    work: "Classifying 34 traffic classes (33 attack types) in IoT traffic",
     source: "B.Tech major project",
     iso: ["5.25 Assessment and decision on information security events"],
     nist: "DE.AE Adverse event analysis",

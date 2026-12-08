@@ -28,7 +28,8 @@ export function useActiveSection(ids: string[]) {
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
-    update();
+    // First reading in the next frame, so it doesn't force a layout during hydration.
+    raf = requestAnimationFrame(update);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {

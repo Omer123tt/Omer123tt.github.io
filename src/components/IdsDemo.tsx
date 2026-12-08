@@ -45,6 +45,14 @@ const INITIAL = Array.from({ length: ROWS }, (_, i) => makeFlow(1000 + ROWS - i,
 export function IdsDemo() {
   const reduce = useReducedMotion();
   const [flows, setFlows] = useState(INITIAL);
+  // Start streaming only after the page has loaded, so the demo never competes with first paint.
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (document.readyState === "complete") return setLoaded(true);
+    const on = () => setLoaded(true);
+    window.addEventListener("load", on, { once: true });
+    return () => window.removeEventListener("load", on);
+  }, []);
   const [stats, setStats] = useState({ seen: ROWS, flagged: INITIAL.filter((f) => f.verdict !== "normal").length });
   const [playing, setPlaying] = useState(true);
   const [visible, setVisible] = useState(true);
@@ -73,7 +81,7 @@ export function IdsDemo() {
   }, []);
 
   useEffect(() => {
-    if (!playing || !visible) return;
+    if (!playing || !visible || !loaded) return;
     gen.current ??= rng(Date.now() % 100000);
     const t = window.setInterval(() => {
       const f = makeFlow(nextId.current++, gen.current!);
@@ -81,7 +89,7 @@ export function IdsDemo() {
       setStats((s) => ({ seen: s.seen + 1, flagged: s.flagged + (f.verdict !== "normal" ? 1 : 0) }));
     }, 1100);
     return () => clearInterval(t);
-  }, [playing, visible]);
+  }, [playing, visible, loaded]);
 
   const toggle = () => {
     userChose.current = true;
@@ -105,14 +113,14 @@ export function IdsDemo() {
         <button
           type="button"
           onClick={toggle}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1 text-muted transition-colors hover:border-signal hover:text-text"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 py-1 text-muted sm:min-h-0 transition-colors hover:border-signal hover:text-text"
         >
           {playing ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}
           {playing ? "Pause" : "Play"}
         </button>
       </div>
 
-      <figcaption id="ids-cap" className="border-b border-line px-4 py-2.5 text-[0.72rem] leading-relaxed text-faint">
+      <figcaption id="ids-cap" className="border-b border-line px-4 py-2.5 text-xs leading-relaxed text-faint">
         <span className="rounded bg-raised px-1.5 py-0.5 text-muted">SIMULATION</span> Synthetic IoT flows and a toy rule, not the
         trained model. Each flow is judged on 10 features only{demo.featuresAreReal ? "." : " (names illustrative)."}
       </figcaption>
@@ -124,13 +132,14 @@ export function IdsDemo() {
           return (
             <li
               key={f.id}
-              className={`ids-row flex h-[2.6rem] items-center gap-3 rounded-lg px-2 ${i === 0 && !reduce ? "ids-row-new" : ""} ${
+              className={`ids-row flex h-[2.6rem] items-center gap-2 rounded-lg sm:gap-3 px-2 ${i === 0 && !reduce ? "ids-row-new" : ""} ${
                 attack ? "bg-signal/[0.07]" : ""
               } ${i >= 5 ? "max-sm:hidden" : ""}`}
             >
-              <span className="hidden w-[3.2rem] text-faint sm:block">#{f.id}</span>
+              {/* The id column gives way in the narrow two-column hero (lg), where names need the room. */}
+              <span className="hidden w-[3.2rem] text-faint sm:block lg:hidden xl:block">#{f.id}</span>
               <span className="min-w-0 flex-1 truncate text-muted">
-                {f.device} <span className="text-faint max-sm:hidden">→ gw</span>
+                {f.device} <span className="text-faint max-sm:hidden lg:max-xl:hidden">→ gw</span>
               </span>
               <span className="flex h-6 items-end gap-[3px]">
                 {f.values.map((v, j) => (
@@ -154,7 +163,7 @@ export function IdsDemo() {
         })}
       </ol>
 
-      <dl className="grid grid-cols-3 border-t border-line text-[0.72rem]">
+      <dl className="grid grid-cols-3 border-t border-line text-xs">
         <div className="border-r border-line px-4 py-3">
           <dt className="text-faint">flows</dt>
           <dd className="mt-0.5 text-base text-text tabular-nums">{stats.seen}</dd>
@@ -169,10 +178,10 @@ export function IdsDemo() {
         </div>
       </dl>
 
-      <details className="group border-t border-line px-4 py-2.5 text-[0.72rem] text-faint">
-        <summary className="cursor-pointer list-none text-muted hover:text-text">
-          <span className="group-open:hidden">+ </span>
-          <span className="hidden group-open:inline">− </span>
+      <details className="group border-t border-line px-4 py-2.5 text-xs text-faint">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center py-1 text-muted hover:text-text sm:min-h-0">
+          <span aria-hidden="true" className="group-open:hidden">+ </span>
+          <span aria-hidden="true" className="hidden group-open:inline">− </span>
           Which 10 features? {demo.featuresAreReal ? "" : "(illustrative)"}
         </summary>
         <ol className="mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-5">
@@ -183,7 +192,7 @@ export function IdsDemo() {
           ))}
         </ol>
         <p className="mt-2">
-          The real detector, from my paper: 99.89% accuracy and 93.45% macro F1 on UNSW Bot-IoT with these 10 features, at 0.087 ms per 1,000 flows.
+          The real detector, from my paper, outputs normal or attack (the attack types here are for illustration): 99.89% accuracy and 93.45% macro F1 on UNSW Bot-IoT with these 10 features, at 0.087 ms per 1,000 flows.
         </p>
       </details>
     </figure>

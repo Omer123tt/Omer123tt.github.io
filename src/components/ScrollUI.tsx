@@ -27,11 +27,16 @@ export function BackToTop() {
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0 })}
+      onClick={() => {
+        // The button hides at the top, so move focus to the page start first.
+        document.getElementById("main")?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0 });
+      }}
+      id="back-to-top"
       aria-label="Back to top"
       aria-hidden={!show}
       tabIndex={show ? undefined : -1}
-      className={`fixed bottom-5 right-5 z-40 grid size-12 place-items-center rounded-full border border-line bg-surface/90 text-text shadow-lg backdrop-blur transition-[opacity,translate,border-color,color] duration-300 hover:border-signal hover:text-signal ${
+      className={`fixed bottom-5 right-5 z-40 grid size-12 place-items-center rounded-full border border-line bg-surface text-text shadow-lg transition-[opacity,translate,border-color,color] duration-300 hover:border-signal hover:text-signal ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2.5 opacity-0"
       }`}
     >

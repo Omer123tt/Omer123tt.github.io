@@ -15,7 +15,8 @@ export function useTheme() {
   const toggle = useCallback(() => {
     const next: Theme = document.documentElement.classList.contains("light") ? "dark" : "light";
     document.documentElement.classList.toggle("light", next === "light");
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#F2F4F7" : "#0C1626");
+    // Both theme-color tags (one per OS scheme) follow the theme picked here.
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", next === "light" ? "#F2F4F7" : "#0C1626"));
     try {
       localStorage.setItem("theme", next);
     } catch {

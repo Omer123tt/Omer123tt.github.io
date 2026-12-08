@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { setPageInert } from "../lib/inert";
 import { Menu, Moon, Search, Sun, X } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import { nav, profile } from "../data/profile";
@@ -35,9 +36,12 @@ export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
       }
     };
     document.body.style.overflow = "hidden";
+    // The menu covers the page: keep Tab inside the header while it is open.
+    setPageInert(true, ["body > #root > header"]);
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      setPageInert(false);
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -47,17 +51,22 @@ export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
   return (
     <header
       className={`no-print fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
-        scrolled || open ? "border-b border-line bg-bg/90 backdrop-blur-md" : "border-b border-transparent"
+        scrolled || open ? "border-b border-line bg-bg/95 sm:bg-bg/90 sm:backdrop-blur-md" : "border-b border-transparent"
       }`}
     >
       <a
         href="#main"
+        onClick={(e) => {
+          // Move focus without adding #main to the address and history.
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:rounded focus:bg-signal focus:px-3 focus:py-1.5 focus:text-signal-ink"
       >
         Skip to content
       </a>
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 sm:px-8">
-        <Link to="/" className="font-display text-lg font-semibold tracking-tight" onClick={() => setOpen(false)}>
+        <Link to="/" className="inline-flex min-h-11 items-center font-display text-lg font-semibold tracking-tight" onClick={() => setOpen(false)}>
           {profile.name}
         </Link>
 
@@ -87,12 +96,12 @@ export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
           <button
             type="button"
             onClick={onOpenPalette}
-            aria-label="Search and jump (Ctrl+K)"
+            aria-label="Search and jump, Ctrl K"
             aria-keyshortcuts="Control+K Meta+K"
-            className="group inline-flex h-10 items-center gap-2 rounded-full px-3 text-muted transition-colors hover:bg-raised hover:text-text"
+            className="group inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-muted transition-colors hover:bg-raised hover:text-text"
           >
             <Search className="size-[18px]" aria-hidden="true" />
-            <kbd className="hidden items-center gap-0.5 rounded-md border border-line px-1.5 py-0.5 font-mono text-[0.7rem] text-faint group-hover:text-muted xl:inline-flex">
+            <kbd className="hidden items-center gap-0.5 rounded-md border border-line px-1.5 py-0.5 font-mono text-xs text-faint group-hover:text-muted xl:inline-flex">
               Ctrl K
             </kbd>
           </button>
@@ -100,7 +109,7 @@ export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-            className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-text"
+            className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-text"
           >
             <ThemeIcon className="size-[18px]" />
           </button>
@@ -118,7 +127,7 @@ export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="grid size-10 place-items-center rounded-full text-text transition-colors hover:bg-raised lg:hidden"
+            className="grid size-11 place-items-center rounded-full text-text transition-colors hover:bg-raised lg:hidden"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>

@@ -1,3 +1,4 @@
+import { setPageInert } from "../lib/inert";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKE } from "react";
 import { useNavigate } from "react-router";
 import { ArrowRight, Award, CornerDownLeft, FileText, Hash, Search, Terminal, Zap } from "lucide-react";
@@ -10,6 +11,17 @@ type Line = { kind: "in" | "out" | "err"; text: string };
 
 const PROMPT = "omer@portfolio:~$";
 
+/** Consecutive results of the same group, each with its index in the flat list. */
+function groupsOf<T extends { group: string }>(list: T[]) {
+  const out: { name: string; items: [T, number][] }[] = [];
+  list.forEach((r, i) => {
+    const last = out.at(-1);
+    if (last?.name === r.group) last.items.push([r, i]);
+    else out.push({ name: r.group, items: [[r, i]] });
+  });
+  return out;
+}
+
 export default function CommandPalette({ open, onClose, onToggleTheme }: { open: boolean; onClose: () => void; onToggleTheme: () => void }) {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
@@ -21,6 +33,7 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
   const input = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const restore = useRef<HTMLElement | null>(null);
+  const dialog = useRef<HTMLDivElement>(null);
 
   const go = (to: string) => {
     onClose();
@@ -52,7 +65,18 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
         hint: profile.email,
         icon: Zap,
         run: () => {
-          navigator.clipboard?.writeText(profile.email).catch(() => {});
+          // Confirm in a short-lived live region, since the palette closes straight away.
+          const say = (text: string) => {
+            const el = document.createElement("div");
+            el.setAttribute("role", "status");
+            el.className = "sr-only";
+            document.body.append(el);
+            window.setTimeout(() => (el.textContent = text), 100);
+            window.setTimeout(() => el.remove(), 4000);
+          };
+          Promise.resolve(navigator.clipboard?.writeText(profile.email))
+            .then(() => say("Email address copied"))
+            .catch(() => say(`Could not copy. The email address is ${profile.email}`));
           onClose();
         },
       },
@@ -86,6 +110,8 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
 
   function startTerminal() {
     setTerm(true);
+    // The Terminal button disappears in terminal mode: keep focus in the dialog.
+    requestAnimationFrame(() => input.current?.focus());
     setQ("");
     if (!lines.length) setLines([{ kind: "out", text: 'Welcome. Type "help" to see the commands.' }]);
   }
@@ -95,15 +121,32 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
     if (!open) return;
     restore.current = document.activeElement as HTMLElement;
     document.body.style.overflow = "hidden";
+    setPageInert(true);
     setQ("");
     setSel(0);
     setTerm(false);
     requestAnimationFrame(() => input.current?.focus());
     return () => {
       document.body.style.overflow = "";
+      setPageInert(false);
       restore.current?.focus?.();
     };
   }, [open]);
+
+  // If focus ever ends up outside the dialog, Escape still closes and Tab comes back in.
+  useEffect(() => {
+    if (!open) return;
+    const onDocKey = (e: KeyboardEvent) => {
+      if (dialog.current?.contains(document.activeElement)) return;
+      if (e.key === "Escape") onClose();
+      else if (e.key === "Tab") {
+        e.preventDefault();
+        input.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onDocKey);
+    return () => document.removeEventListener("keydown", onDocKey);
+  }, [open, onClose]);
 
   useEffect(() => setSel(0), [q]);
   useEffect(() => {
@@ -160,7 +203,7 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
         res = skills.flatMap((g) => out(`${g.name}${g.note ? ` (${g.note.toLowerCase()})` : ""}: ${g.items.map((i) => i.name).join(", ")}`));
         break;
       case "certs":
-        res = out(`${certificates.length} certificates. Security:`, ...certificates.filter((c) => c.group === "Security").map((c) => `- ${c.title}, ${c.issuer} (${c.date})`));
+        res = out(`${certificates.filter((c) => c.group === "Security").length} security certificates (plus ${certificates.filter((c) => c.group !== "Security").length} training programmes):`, ...certificates.filter((c) => c.group === "Security").map((c) => `- ${c.title}, ${c.issuer} (${c.date})`));
         break;
       case "languages":
         res = out(about.facts.find((f) => f.label === "Languages")?.value ?? "");
@@ -185,7 +228,7 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
         res = out(nav.map((n) => n.id + "/").join("  ") + "  cv.pdf");
         break;
       case "sudo":
-        res = [{ kind: "err", text: "Permission denied. Nice try: this attempt has been logged by a very lightweight IDS." }];
+        res = [{ kind: "err", text: "Permission denied. Nice try: a very lightweight IDS would have logged that." }];
         break;
       case "clear":
         setLines([]);
@@ -199,13 +242,29 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
     setLines((l) => [...l, { kind: "in", text: cmd }, ...res]);
   }
 
-  function onKey(e: RKE<HTMLInputElement>) {
+  /* On the whole dialog: Escape works from any control, and Tab stays inside. */
+  function onDialogKey(e: RKE<HTMLDivElement>) {
     if (e.key === "Escape") {
       e.preventDefault();
       if (term) setTerm(false);
       else onClose();
       return;
     }
+    if (e.key !== "Tab") return;
+    const f = [...e.currentTarget.querySelectorAll<HTMLElement>('input, button, a[href], [tabindex]:not([tabindex="-1"])')];
+    if (!f.length) return;
+    const first = f[0];
+    const last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  function onKey(e: RKE<HTMLInputElement>) {
     if (term) {
       if (e.key === "Enter") {
         exec(q);
@@ -239,14 +298,15 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
 
   if (!open) return null;
 
-  let lastGroup = "";
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center bg-black/60 px-3 pt-[12vh] backdrop-blur-sm" onMouseDown={onClose}>
       <div
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label={term ? "Terminal" : "Search the site"}
         onMouseDown={(e) => e.stopPropagation()}
+        onKeyDown={onDialogKey}
         className="w-full max-w-[38rem] overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_120px_-30px_rgba(0,0,0,0.7)]"
       >
         <div className="flex items-center gap-3 border-b border-line px-4">
@@ -267,8 +327,9 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
             placeholder={term ? "" : "Search research, sections, certificates… or type > for a terminal"}
             aria-label={term ? "Terminal command" : "Search"}
             role={term ? undefined : "combobox"}
-            aria-expanded={term ? undefined : true}
-            aria-controls={term ? undefined : "palette-list"}
+            aria-expanded={term ? undefined : results.length > 0}
+            aria-controls={term || !results.length ? undefined : "palette-list"}
+            aria-autocomplete={term ? undefined : "list"}
             aria-activedescendant={term || !results[sel] ? undefined : `pi-${results[sel].id}`}
             autoComplete="off"
             spellCheck={false}
@@ -277,7 +338,7 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
           <kbd className="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[0.7rem] text-faint">Esc</kbd>
         </div>
 
-        <div ref={listRef} className="max-h-[min(26rem,60vh)] overflow-y-auto">
+        <div ref={listRef} tabIndex={-1} className="max-h-[min(26rem,60vh)] overflow-y-auto">
           {term ? (
             <div className="space-y-0.5 p-4 font-mono text-[0.8rem] leading-relaxed" aria-live="polite">
               {lines.map((l, i) => (
@@ -288,32 +349,35 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
               ))}
             </div>
           ) : results.length ? (
-            <ul id="palette-list" role="listbox" aria-label="Results" className="p-2">
-              {results.map((r, i) => {
-                const header = r.group !== lastGroup ? r.group : null;
-                lastGroup = r.group;
+            <div id="palette-list" role="listbox" aria-label="Results" className="p-2">
+              {groupsOf(results).map((g) => (
+                <div key={g.name} role="group" aria-labelledby={`pg-${g.name.replace(/\W+/g, "-")}`}>
+                  <p id={`pg-${g.name.replace(/\W+/g, "-")}`} aria-hidden="true" className="px-3 pb-1 pt-3 text-xs font-medium uppercase tracking-wider text-faint">
+                    {g.name}
+                  </p>
+              {g.items.map(([r, i]) => {
                 const Icon = r.icon;
                 return (
-                  <li key={r.id} role="presentation">
-                    {header && <p className="px-3 pb-1 pt-3 text-xs font-medium uppercase tracking-wider text-faint">{header}</p>}
                     <div
+                      key={r.id}
                       id={`pi-${r.id}`}
                       data-i={i}
                       role="option"
                       aria-selected={i === sel}
                       onMouseMove={() => setSel(i)}
                       onClick={() => r.run()}
-                      className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 ${i === sel ? "bg-raised text-text" : "text-muted"}`}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 ${i === sel ? "border-signal bg-raised text-text" : "border-transparent text-muted"}`}
                     >
                       <Icon className={`size-4 shrink-0 ${i === sel ? "text-signal" : "text-faint"}`} aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate">{r.label}</span>
                       {r.hint && <span className="hidden shrink-0 truncate text-sm text-faint sm:block sm:max-w-[12rem]">{r.hint}</span>}
                       {i === sel && <CornerDownLeft className="size-4 shrink-0 text-faint" aria-hidden="true" />}
                     </div>
-                  </li>
                 );
               })}
-            </ul>
+                </div>
+              ))}
+            </div>
           ) : (
             <p className="px-5 py-10 text-center text-muted">
               Nothing matches "{q}". <ArrowRight className="inline size-4" aria-hidden="true" /> Try "paper", "ISO" or "cv".
@@ -321,6 +385,9 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
           )}
         </div>
 
+        <p role="status" className="sr-only">
+          {term ? "" : results.length ? `${results.length} results` : "Nothing matches"}
+        </p>
         <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-xs text-faint">
           <span>{term ? "↑ ↓ history · Enter run · Esc back" : "↑ ↓ move · Enter open · Esc close"}</span>
           {!term && (

@@ -36,7 +36,7 @@ const steps: StepDef[] = [
 ];
 const flow: Stage[] = [
   { title: "Bot-IoT dataset", short: "Bot-IoT", detail: "rebuilt at 1:100", to: "data", sections: ["data", "rebalance"] },
-  { title: "Preprocessing", detail: "ordinal encoding, z-score", to: "prep" },
+  { title: "Preprocessing", detail: "ordinal encoding, z‑score", to: "prep" },
   { title: "Feature selection", short: "RF · ACO · GWO", lanes: ["Random Forest", "ACO", "GWO"], to: "funnel", sections: ["funnel", "swarm"], grow: 1.25 },
   { title: "Consensus vote", short: "Vote: ≥2 of 3", detail: "kept by ≥2 of 3 · Top-10", to: "vote" },
   { title: "Logistic Regression", detail: "SAGA-L2", to: "model" },
@@ -77,7 +77,12 @@ export function IotIds() {
 
         <Step {...S.data} diagram={<DataTrapDiagram />}>
           <p>
-            The dataset is UNSW IoT Botnet 2018 (Bot-IoT): about {paper.dataset.sizeGB} GB and {paper.dataset.flowsLabel} flow records. Its trap is that it is
+            The dataset is{" "}
+            <a href="https://research.unsw.edu.au/projects/bot-iot-dataset" target="_blank" rel="noreferrer" className="link">
+              UNSW IoT Botnet 2018 (Bot-IoT)
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+            : about {paper.dataset.sizeGB} GB and {paper.dataset.flowsLabel} flow records. Its trap is that it is
             almost all attacks. Normal traffic is rare: only {fmt(paper.benignInWindow)} benign flows in the window we used.
           </p>
           <p>
@@ -170,6 +175,7 @@ export function IotIds() {
               {publication.doi && (
                 <a href={`https://doi.org/${publication.doi}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-sm font-medium text-signal-ink">
                   Read on Springer <ExternalLink className="size-4" aria-hidden="true" />
+                  <span className="sr-only"> (opens in new tab)</span>
                 </a>
               )}
             </div>
@@ -178,6 +184,7 @@ export function IotIds() {
               The original code was lost; a clean re-implementation is planned. The write-up and code status live in the{" "}
               <a href={projects.find((p) => p.id === "paper")!.repo} target="_blank" rel="noreferrer" className="link">
                 research repository on GitHub
+                <span className="sr-only"> (opens in new tab)</span>
               </a>
               .
             </p>
@@ -198,7 +205,7 @@ export function IotIds() {
           <Bullets
             items={[
               "On imbalanced security data, accuracy alone can hide a useless model; ROC-AUC, macro F1 and per-class recall tell the real story.",
-              "A small, explainable model with the right features can match heavier models and fits on an edge device.",
+              "A small, explainable model with the right features can match heavier models and is small enough for an edge device (0.50 MB).",
               "Peer review made the paper better: the multi-class test, the imbalance experiment, the latency table and the ablation were all added in response to reviewers.",
             ]}
           />

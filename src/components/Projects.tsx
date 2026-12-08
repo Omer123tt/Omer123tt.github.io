@@ -64,7 +64,8 @@ export function PipelineFigure() {
 const CODE = `from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 
-# Three methods each propose traffic features
+# After the filter and embedded stages (35 -> 12 features),
+# three methods each propose traffic features
 rf_top  = top_k(RandomForestClassifier().fit(X, y).feature_importances_)
 aco_top = ant_colony_select(X, y)
 gwo_top = grey_wolf_select(X, y)
@@ -72,20 +73,22 @@ gwo_top = grey_wolf_select(X, y)
 # Keep a feature if at least 2 of the 3 choose it (10 on Bot-IoT)
 keep = consensus(rf_top, aco_top, gwo_top)
 ids  = LogisticRegression(solver="saga", penalty="l2").fit(X[keep], y)
-print(ids.score(X_test[keep], y_test))  # 0.9989`;
+print(ids.score(X_test[keep], y_test))`;
 
 function Links({ p }: { p: Project }) {
   if (!p.repo && !p.live) return null;
   return (
     <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
       {p.repo && (
-        <a href={p.repo} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1.5">
-          <GitHubIcon className="size-4" /> Code on GitHub
+        <a href={p.repo} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center gap-1.5 py-1">
+          <GitHubIcon className="size-4" /> {p.featured ? "Write-up on GitHub" : "Code on GitHub"}
+          <span className="sr-only"> (opens in new tab)</span>
         </a>
       )}
       {p.live && (
-        <a href={p.live} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1.5">
+        <a href={p.live} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center gap-1.5 py-1">
           <ExternalLink className="size-4" aria-hidden="true" /> Live project
+          <span className="sr-only"> (opens in new tab)</span>
         </a>
       )}
     </div>
@@ -132,7 +135,7 @@ function Featured({ p, index }: { p: Project; index: number }) {
           {p.slug && (
             <Link
               to={`/research/${p.slug}/`}
-              className="inline-flex items-center gap-1.5 rounded-full bg-text px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-text px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
             >
               Read the case study <ArrowUpRight className="size-4" aria-hidden="true" />
             </Link>
@@ -144,7 +147,7 @@ function Featured({ p, index }: { p: Project; index: number }) {
               aria-expanded={showCode}
               aria-controls={`code-${p.id}`}
               onClick={() => setShowCode((s) => !s)}
-              className="link inline-flex items-center gap-1 text-sm"
+              className="link inline-flex min-h-11 items-center gap-1 py-1 text-sm"
             >
               {showCode ? "Hide" : "Show"} the method in code
               <ChevronDown className={`size-4 transition-transform ${showCode ? "rotate-180" : ""}`} aria-hidden="true" />
@@ -157,7 +160,7 @@ function Featured({ p, index }: { p: Project; index: number }) {
               <pre className="mt-5 overflow-x-auto rounded-xl border border-line bg-bg p-5 font-mono text-[0.8rem] leading-relaxed text-muted">
                 <code>{CODE}</code>
               </pre>
-              <p className="mt-2 text-xs text-faint">A simplified sketch, not the full experiment code.</p>
+              <p className="mt-2 text-xs text-faint">An illustrative sketch of the method. The original experiment code was lost; a clean re-implementation is planned.</p>
             </div>
           </div>
         )}

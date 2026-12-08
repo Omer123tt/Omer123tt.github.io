@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { nav, profile } from "../data/profile";
 import { GitHubIcon, LinkedInIcon } from "./Brand";
 
@@ -15,18 +16,18 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
             {nav.map((n) => (
               <li key={n.id}>
-                <a href={`/#${n.id}`} className="hover:text-text">
+                <Link to={`/#${n.id}`} className="inline-flex min-h-11 items-center hover:text-text">
                   {n.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
         </nav>
         <div className="flex items-center gap-2">
-          <a href={profile.socials.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="grid size-10 place-items-center rounded-full text-muted hover:bg-raised hover:text-text">
+          <a href={profile.socials.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn (opens in new tab)" className="grid size-11 place-items-center rounded-full text-muted hover:bg-raised hover:text-text">
             <LinkedInIcon />
           </a>
-          <a href={profile.socials.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid size-10 place-items-center rounded-full text-muted hover:bg-raised hover:text-text">
+          <a href={profile.socials.github} target="_blank" rel="noreferrer" aria-label="GitHub (opens in new tab)" className="grid size-11 place-items-center rounded-full text-muted hover:bg-raised hover:text-text">
             <GitHubIcon />
           </a>
         </div>
@@ -34,7 +35,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-3 px-5 pb-10 text-xs text-faint sm:px-8">
         <p>© {YEAR} {profile.fullName}</p>
         <p>
-          <a href="/cv/" className="hover:text-text">One-page CV</a> · Press Ctrl+K to search, or type &gt; in it for a terminal
+          <Link to="/cv/" className="inline-flex min-h-11 items-center hover:text-text">One-page CV</Link> · Press Ctrl+K to search, or type &gt; in it for a terminal
         </p>
       </div>
     </footer>

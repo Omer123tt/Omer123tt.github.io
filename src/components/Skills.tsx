@@ -27,10 +27,8 @@ export function Skills() {
                     <button
                       type="button"
                       aria-pressed={isOn}
-                      onMouseEnter={() => setActive({ group: g.name, ...s })}
-                      onFocus={() => setActive({ group: g.name, ...s })}
                       onClick={() => setActive({ group: g.name, ...s })}
-                      className={`rounded-full border px-3.5 py-1.5 text-[0.95rem] transition-colors ${
+                      className={`rounded-full border px-3.5 py-2.5 text-[0.95rem] transition-colors ${
                         isOn
                           ? "border-signal bg-signal text-signal-ink"
                           : "border-line text-text hover:border-muted"

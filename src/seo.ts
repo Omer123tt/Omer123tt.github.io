@@ -5,6 +5,8 @@ import { about, profile, projects, publication } from "./data/profile";
 
 export type PageMeta = {
   path: string;
+  /** Pages that are not real URLs (the 404) get no canonical or og:url. */
+  noCanonical?: boolean;
   title: string;
   description: string;
   og: string; // file name in /og/
@@ -28,7 +30,7 @@ const person = {
   image: `${profile.siteUrl}${profile.photo.hero}`,
   alumniOf: { "@type": "CollegeOrUniversity", name: "C.V. Raman Global University" },
   knowsAbout: ["Intrusion detection", "IoT security", "Machine learning for security", "GRC", "ISO 27001"],
-  knowsLanguage: about.facts.find((f) => f.label === "Languages")?.value,
+  knowsLanguage: (about.facts.find((f) => f.label === "Languages")?.value ?? "").split(", ").map((l) => l.replace(/ \(.*\)$/, "")),
   sameAs: [profile.socials.linkedin, profile.socials.github],
 };
 
@@ -36,13 +38,25 @@ function citationTags() {
   const t = [
     `<meta name="citation_title" content="${esc(publication.title)}" />`,
     ...publication.authors.map((a) => `<meta name="citation_author" content="${esc(a)}" />`),
-    `<meta name="citation_publication_date" content="${publication.year}" />`,
     `<meta name="citation_conference_title" content="${esc(publication.venue)}" />`,
     `<meta name="citation_publisher" content="${esc(publication.publisher)}" />`,
   ];
-  if (publication.doi) t.push(`<meta name="citation_doi" content="${esc(publication.doi)}" />`);
+  // Dates and DOI only once the paper is out; until then it is in press.
+  if (publication.doi) t.push(`<meta name="citation_publication_date" content="${publication.year}" />`, `<meta name="citation_doi" content="${esc(publication.doi)}" />`);
   return t.join("\n    ");
 }
+
+/* Search results cut titles at about 60 characters and descriptions at about 155. */
+const studySeo: Record<string, { title: string; description: string }> = {
+  "iot-ids": {
+    title: "Lightweight IoT Intrusion Detection Paper",
+    description: "Case study: Logistic Regression on 10 Bot-IoT features chosen by RF, ACO and GWO consensus. 99.89% accuracy, 93.45% macro F1, 0.087 ms per 1,000 flows.",
+  },
+  "dl-ids": {
+    title: "Lightweight Deep Learning IDS on CICIoT2023",
+    description: "Case study: five selectors vote 39 features down to 15; a compact 1D-CNN classifies 34 IoT traffic classes. 90.72% accuracy, 41.44% macro F1.",
+  },
+};
 
 export function metaFor(rawPath: string): PageMeta {
   const path = rawPath.endsWith("/") ? rawPath : `${rawPath}/`;
@@ -51,8 +65,8 @@ export function metaFor(rawPath: string): PageMeta {
     const isPaper = cs.id === publication.projectId;
     return {
       path,
-      title: `${cs.title} · ${profile.name}`,
-      description: `${cs.summary} ${cs.result ?? ""}`.trim(),
+      title: `${studySeo[cs.slug!]?.title ?? cs.title} · ${profile.name}`,
+      description: studySeo[cs.slug!]?.description ?? cs.summary,
       og: `${cs.slug}.png`,
       type: "article",
       jsonLd: isPaper
@@ -60,13 +74,29 @@ export function metaFor(rawPath: string): PageMeta {
             "@context": "https://schema.org",
             "@type": "ScholarlyArticle",
             headline: publication.title,
-            author: publication.authors.map((name) => ({ "@type": "Person", name })),
-            datePublished: publication.year,
+            url: `${profile.siteUrl}${path}`,
+            image: `${profile.siteUrl}/og/${cs.slug}.png`,
+            author: publication.authors.map((name, i) =>
+              i === 0 ? { "@type": "Person", name, url: `${profile.siteUrl}/`, sameAs: [profile.socials.linkedin, profile.socials.github] } : { "@type": "Person", name },
+            ),
+            ...(publication.doi ? { datePublished: publication.year } : { creativeWorkStatus: publication.status }),
             publisher: { "@type": "Organization", name: publication.publisher },
-            isPartOf: `${publication.series} (${publication.venue})`,
+            isPartOf: { "@type": "Book", name: `${publication.series} (${publication.venue})`, publisher: publication.publisher },
             ...(publication.doi ? { sameAs: `https://doi.org/${publication.doi}` } : {}),
           }
-        : undefined,
+        : {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: cs.title,
+            description: cs.summary,
+            url: `${profile.siteUrl}${path}`,
+            image: `${profile.siteUrl}/og/${cs.slug}.png`,
+            author: [
+              { "@type": "Person", name: profile.name, url: `${profile.siteUrl}/` },
+              { "@type": "Person", name: "Abubakar Yusuf" },
+            ],
+            contributor: { "@type": "Person", name: "Dr. Raj Vikram", description: "Supervisor" },
+          },
       extraHead: isPaper ? citationTags() : undefined,
     };
   }
@@ -83,7 +113,7 @@ export function metaFor(rawPath: string): PageMeta {
       path,
       title: `${profile.name} · ${profile.title}`,
       description:
-        "Omer Kamal builds lightweight intrusion detection for IoT networks. First-author Springer paper: 99.89% detection on UNSW Bot-IoT with 10 features. Open to a research Master's and cybersecurity roles.",
+        "Omer Kamal builds lightweight IoT intrusion detection. First-author Springer paper (in press): 99.89% accuracy and 93.45% macro F1 with only 10 features.",
       og: "home.png",
       type: "profile",
       jsonLd: person,
@@ -91,6 +121,7 @@ export function metaFor(rawPath: string): PageMeta {
   }
   return {
     path,
+    noCanonical: true,
     title: `Page not found · ${profile.name}`,
     description: "This page doesn't exist.",
     og: "home.png",
@@ -105,12 +136,12 @@ export function renderHead(m: PageMeta) {
   return [
     `<title>${esc(m.title)}</title>`,
     `<meta name="description" content="${esc(m.description)}" />`,
-    `<link rel="canonical" href="${url}" />`,
+    m.noCanonical ? "" : `<link rel="canonical" href="${url}" />`,
     `<meta property="og:type" content="${m.type ?? "website"}" />`,
     `<meta property="og:site_name" content="${esc(profile.name)}" />`,
     `<meta property="og:title" content="${esc(m.title)}" />`,
     `<meta property="og:description" content="${esc(m.description)}" />`,
-    `<meta property="og:url" content="${url}" />`,
+    m.noCanonical ? "" : `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${img}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,

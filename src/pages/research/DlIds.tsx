@@ -64,7 +64,11 @@ export function DlIds() {
       <StudyBody steps={steps}>
         <Step {...S.data} diagram={<ImbalanceDiagram />}>
           <p>
-            CICIoT2023 comes as {dl.csvFiles} CSV files with {dl.features} numerical features and {dl.classes} classes. In the working window of{" "}
+            <a href="https://www.unb.ca/cic/datasets/iotdataset-2023.html" target="_blank" rel="noreferrer" className="link">
+              CICIoT2023
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>{" "}
+            comes as {dl.csvFiles} CSV files with {dl.features} numerical features and {dl.classes} classes. In the working window of{" "}
             {fmt(dl.window.flows)} flows, benign traffic is only 2.33%. Imbalance sits at two levels: between benign and attack, and inside the attacks,
             where a few flood types dominate and web-based and brute-force attacks are tiny.
           </p>
@@ -134,6 +138,14 @@ export function DlIds() {
               "Cross-dataset check against Bot-IoT from the paper.",
             ]}
           />
+          <p className="text-sm text-muted">
+            The code is not published yet; a clean re-implementation is planned. The write-up is in the{" "}
+            <a href={projects.find((p) => p.id === "dl")!.repo} target="_blank" rel="noreferrer" className="link">
+              research repository on GitHub
+              <span className="sr-only"> (opens in new tab)</span>
+            </a>
+            .
+          </p>
         </Step>
 
         <Step {...S.learned}>

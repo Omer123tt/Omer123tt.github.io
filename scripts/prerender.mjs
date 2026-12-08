@@ -1,7 +1,7 @@
 /* After `vite build`, write a ready-made HTML file for every page (fast first
    paint, readable by Google, Scholar and link previews), generate the Open Graph
    images, a 404 page and a sitemap. Run by `npm run build`. */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import satori from "satori";
@@ -13,10 +13,31 @@ const ssr = await import(pathToFileURL(resolve(root, "dist-ssr/entry-server.js")
 const { render, allPaths, metaFor, renderHead, caseStudies, profile } = ssr;
 
 const template = readFileSync(resolve(dist, "index.html"), "utf8");
+
+/* Preloads: the two fonts used above the fold, and each page's lazy chunks, so the
+   browser fetches them with the main script instead of after it. */
+const assets = readdirSync(resolve(dist, "assets"));
+const fontFile = (prefix) => assets.find((f) => f.startsWith(prefix) && f.endsWith(".woff2"));
+const fontPreloads = ["bricolage-grotesque-latin-wdth-normal-", "ibm-plex-sans-latin-400-normal-", "ibm-plex-sans-latin-500-normal-", "ibm-plex-sans-latin-600-normal-"]
+  .map(fontFile)
+  .filter(Boolean)
+  .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`);
+const manifestFile = resolve(dist, ".vite/manifest.json");
+const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, "utf8")) : {};
+const routeSource = { "/": "src/pages/Home.tsx", "/404/": "src/pages/NotFound.tsx", "/research/iot-ids/": "src/pages/research/IotIds.tsx", "/research/dl-ids/": "src/pages/research/DlIds.tsx", "/cv/": "src/pages/CvPage.tsx" };
+function chunksFor(key, seen = new Set()) {
+  const c = manifest[key];
+  if (!c || seen.has(key) || c.isEntry) return [];
+  seen.add(key);
+  return [c.file, ...(c.imports ?? []).flatMap((k) => chunksFor(k, seen))];
+}
+const preloads = (path) =>
+  [...fontPreloads, ...[...new Set(chunksFor(routeSource[path]))].map((f) => `<link rel="modulepreload" href="/${f}" />`)].join("\n    ");
+
 const page = async (path, extraHead = "") => {
   const html = await render(path);
   return template
-    .replace(/<!--head-start-->[\s\S]*?<!--head-end-->/, renderHead(metaFor(path)) + extraHead)
+    .replace(/<!--head-start-->[\s\S]*?<!--head-end-->/, `${renderHead(metaFor(path))}\n    ${preloads(path)}${extraHead}`)
     .replace("<!--app-html-->", () => html);
 };
 
@@ -28,13 +49,14 @@ function write(file, content) {
 for (const path of allPaths) write(resolve(dist, `.${path}index.html`), await page(path));
 write(resolve(dist, "404.html"), await page("/404/", '\n    <meta name="robots" content="noindex" />'));
 
-const today = new Date().toISOString().slice(0, 10);
 write(
   resolve(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allPaths
-    .map((p) => `  <url><loc>${profile.siteUrl}${p}</loc><lastmod>${today}</lastmod></url>`)
+    .map((p) => `  <url><loc>${profile.siteUrl}${p}</loc></url>`)
     .join("\n")}\n</urlset>\n`,
 );
+// The manifest was only needed above; do not publish it.
+rmSync(resolve(dist, ".vite"), { recursive: true, force: true });
 write(resolve(dist, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${profile.siteUrl}/sitemap.xml\n`);
 
 /* ---------- Open Graph images (1200 × 630) ---------- */
@@ -108,7 +130,7 @@ const cards = {
       h("div", {}, h("span", {}, `${words.slice(Math.ceil(words.length / 2)).join(" ")} `), h("span", { color: C.signal }, last)),
     ),
     titleSize: 84,
-    sub: "Lightweight intrusion detection for IoT. First-author Springer paper: 99.89% with only 10 features.",
+    sub: "Lightweight intrusion detection for IoT. First-author Springer paper (in press): 99.89% accuracy, 93.45% macro F1, only 10 features.",
     right: { type: "img", props: { src: photo, width: 230, height: 230, style: { borderRadius: 115, border: `4px solid ${C.line}`, objectFit: "cover", objectPosition: "top" } } },
   }),
   "cv.png": frame({ eyebrow: "One-page CV", title: profile.fullName, titleSize: 68, sub: `${profile.title}. ${profile.subtitle}.` }),

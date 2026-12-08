@@ -21,7 +21,7 @@ const paper = {
 
 function H({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mb-2.5 mt-6 flex items-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-signal first:mt-0">
+    <h2 className="mb-2.5 mt-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-signal first:mt-0">
       {children}
       <span className="trace flex-1" aria-hidden="true" />
     </h2>
@@ -29,7 +29,8 @@ function H({ children }: { children: ReactNode }) {
 }
 
 const host = profile.siteUrl.replace(/^https?:\/\//, "");
-const linkedinShort = "linkedin.com/in/omer-kamal-mohammed-abdalrhman";
+// Shown on the printed CV, so it must be the full address people can type.
+const linkedinShort = profile.socials.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 export function CvPage() {
   const work = timeline.filter((t) => t.kind === "Work" || t.kind === "Research");
@@ -49,11 +50,11 @@ export function CvPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-2.5 text-sm font-medium text-signal-ink"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-signal px-5 py-2.5 text-sm font-medium text-signal-ink"
           >
             <Printer className="size-4" aria-hidden="true" /> Print or save as PDF
           </button>
-          <a href={profile.cv} download className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium hover:border-text">
+          <a href={profile.cv} download className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium hover:border-text">
             <Download className="size-4" aria-hidden="true" /> Designed PDF
           </a>
         </div>
@@ -70,14 +71,25 @@ export function CvPage() {
               {profile.title} · {profile.subtitle}
             </p>
             <p className="mt-2 text-[0.8rem] text-muted">
-              {profile.location} · <a href={`mailto:${profile.email}`}>{profile.email}</a> · <a href={profile.siteUrl}>{host}</a>
+              {profile.location} · <a href={`mailto:${profile.email}`}>{profile.email}</a> · <a href={profile.siteUrl} target="_blank" rel="noreferrer">
+                {host}
+                <span className="sr-only"> (opens in new tab)</span>
+              </a>
               <br />
-              <a href={profile.socials.linkedin}>{linkedinShort}</a> · <a href={profile.socials.github}>github.com/Omer123tt</a>
+              <a href={profile.socials.linkedin} target="_blank" rel="noreferrer">
+                {linkedinShort}
+                <span className="sr-only"> (opens in new tab)</span>
+              </a>{" "}
+              ·{" "}
+              <a href={profile.socials.github} target="_blank" rel="noreferrer">
+                github.com/Omer123tt
+                <span className="sr-only"> (opens in new tab)</span>
+              </a>
             </p>
           </div>
           <div className="hidden shrink-0 text-center sm:block">
             <QrCode value={profile.siteUrl} title={`QR code linking to ${host}`} className="size-[22mm] text-text" />
-            <p className="mt-1 text-[0.62rem] text-faint">{host}</p>
+            <p className="mt-1 text-xs text-faint">{host}</p>
           </div>
         </header>
 
@@ -168,7 +180,7 @@ export function CvPage() {
                 </li>
               ))}
               <li className="text-muted">
-                Plus {training.length} trainings in governance and development ({[...new Set(training.map((c) => c.issuer.split(" /")[0]))].join(", ")})
+                Plus {training.length} training programmes in governance and development ({[...new Set(training.map((c) => c.issuer.split(" /")[0]))].join(", ")})
               </li>
             </ul>
 

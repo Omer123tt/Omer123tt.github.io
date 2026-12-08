@@ -69,7 +69,7 @@ a `404.html` and a `sitemap.xml`. New case studies get all of this automatically
 
 ## Replace images and the CV
 
-- Portraits: `images/omer-studio.jpg` (hero) and `images/profile.jpg` (About).
+- Portraits: `images/omer-avatar.webp` (hero, 96 px), `images/profile.webp` (About) and `images/omer-studio.jpg` (link previews and structured data). The WebP files are made from the JPEGs; remake them if you change a photo.
   Keep the same file names, or change the paths in `profile.photo`.
 - Certificate scans: put them in `images/certificates/` and set `image: "/images/certificates/name.jpg"` on the certificate.
 - CV: replace `cv/Omer_Kamal_CV.pdf` (same name).

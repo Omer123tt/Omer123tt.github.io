@@ -1,4 +1,5 @@
 import { Download, Mail } from "lucide-react";
+import { Link } from "react-router";
 import { audiences, profile, type Audience } from "../data/profile";
 import { IdsDemo } from "./IdsDemo";
 import { GitHubIcon, LinkedInIcon } from "./Brand";
@@ -13,11 +14,7 @@ const headStart = words.join(" ");
 export function Hero() {
   return (
     <section id="top" className="relative overflow-hidden pt-16">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_80%_30%,black,transparent_62%)]"
-        style={{ backgroundImage: "radial-gradient(var(--line) 1.2px, transparent 1.2px)", backgroundSize: "28px 28px" }}
-      />
+      <div aria-hidden="true" className="dot-field pointer-events-none absolute inset-0" style={{ "--dots-at": "80% 30%" } as React.CSSProperties} />
 
       <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-12 px-5 pb-20 pt-12 sm:px-8 md:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-28">
         <div className="lg:col-span-7">
@@ -36,11 +33,10 @@ export function Hero() {
           <h1>
             <span className="rise mb-5 flex items-center gap-3 font-display text-lg font-medium tracking-tight text-muted sm:text-2xl" style={{ animationDelay: "60ms" }}>
               <img
-                src={profile.photo.hero}
+                src={profile.photo.avatar}
                 alt=""
                 width={48}
                 height={48}
-                fetchPriority="high"
                 className="size-11 rounded-full object-cover object-top ring-1 ring-line sm:size-12"
               />
               <span>
@@ -52,19 +48,20 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="rise measure mt-8 text-lg text-muted sm:text-xl sm:leading-relaxed" style={{ animationDelay: "160ms" }}>
+          {/* Not animated: this paragraph is usually the largest paint, so it shows at once. */}
+          <p className="measure mt-8 text-lg text-muted sm:text-xl sm:leading-relaxed">
             {profile.intro}
           </p>
 
           <div className="rise mt-10 flex flex-wrap items-center gap-3" style={{ animationDelay: "240ms" }}>
             {kinds.map((k) => (
               <span key={k} className={`aud-${k}`}>
-                <a
-                  href={audiences[k].cta.href}
+                <Link
+                  to={audiences[k].cta.href.startsWith("#") ? `/${audiences[k].cta.href}` : audiences[k].cta.href}
                   className="rounded-full bg-signal px-6 py-3 font-medium text-signal-ink transition-transform hover:-translate-y-0.5 active:translate-y-0"
                 >
                   {audiences[k].cta.label}
-                </a>
+                </Link>
               </span>
             ))}
             <a
@@ -76,10 +73,10 @@ export function Hero() {
               Download CV
             </a>
             <div className="ml-1 flex items-center gap-1">
-              <a href={profile.socials.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-text">
+              <a href={profile.socials.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn (opens in new tab)" className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-text">
                 <LinkedInIcon />
               </a>
-              <a href={profile.socials.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-text">
+              <a href={profile.socials.github} target="_blank" rel="noreferrer" aria-label="GitHub (opens in new tab)" className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-text">
                 <GitHubIcon />
               </a>
               <a href={`mailto:${profile.email}`} aria-label="Email" className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-text">

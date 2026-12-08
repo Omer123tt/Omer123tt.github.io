@@ -106,7 +106,7 @@ export function DataTrapDiagram() {
   const cols = 25;
   return (
     <Diagram
-      label={`One bar for the Bot-IoT dataset, ${paper.dataset.flowsLabel} flow records (${paper.dataset.sizeGB} GB), almost all attacks. Normal traffic is a barely visible sliver: ${fmt(paper.benignInWindow)} benign flows in the window used, a ratio of 1 to 400. Zoomed in: one normal flow next to 400 attack flows. Trained on this raw data, the model labels everything as an attack: accuracy ${paper.raw.accuracy}, but ROC-AUC ${paper.raw.rocAuc}.`}
+      label={`Bot-IoT has ${paper.dataset.flowsLabel} flow records (${paper.dataset.sizeGB} GB). One bar shows the mix in the window used: almost all attacks. Normal traffic is a barely visible sliver: ${fmt(paper.benignInWindow)} benign flows in the window used, a ratio of 1 to 400. Zoomed in: one normal flow next to 400 attack flows. Trained on this raw data, the model labels everything as an attack: accuracy ${paper.raw.accuracy}, but ROC-AUC ${paper.raw.rocAuc}.`}
       caption={
         <>
           On the raw data the model flags everything as an attack. Accuracy looks great ({paper.raw.accuracy}) but ROC-AUC is{" "}
@@ -116,7 +116,7 @@ export function DataTrapDiagram() {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
         <span className="font-medium">Bot-IoT · {paper.dataset.flowsLabel} flow records</span>
-        <span className="font-mono text-xs text-muted">{paper.dataset.sizeGB} GB</span>
+        <span className="font-mono text-xs text-muted">{paper.dataset.sizeGB} GB · bar: mix in the window used</span>
       </div>
       <div className="relative mt-3">
         <svg viewBox="0 0 600 34" preserveAspectRatio="none" className="h-9 w-full" aria-hidden="true">
@@ -213,7 +213,7 @@ export function RebalanceDiagram() {
   const attackTotal = rb.attacks.reduce((s, a) => s + a.n, 0);
   return (
     <Diagram
-      label={`Rebuilding a realistic test set. Target ratio 1 to 100: a grid of 100 flows with 99 normal and 1 attack. Benign flows expanded from ${fmt(paper.benignInWindow)} to ${fmt(rb.benignTo)} by bootstrap resampling plus a small Gaussian jitter ${rb.jitter} on scaled features. Attacks downsampled to ${fmt(rb.attacksTo)} in their original proportions: DoS ${fmt(rb.attacks[0].n)}, DDoS ${fmt(rb.attacks[1].n)}, reconnaissance ${fmt(rb.attacks[2].n)}. Total ${fmt(rb.total)} flows, split stratified 70, 10 and 20 percent into train, validation and test, keeping 1 to 100 in every split. Test set: ${fmt(rb.testFlows)} flows.`}
+      label={`Rebuilding a realistic test set. Target ratio 1 to 100: a grid showing 1 attack flow for about every 100 normal flows. Benign flows expanded to ${fmt(rb.benignTo)} by bootstrap resampling plus a small Gaussian jitter ${rb.jitter} on scaled features. Attacks downsampled to ${fmt(rb.attacksTo)} in their original proportions: DoS ${fmt(rb.attacks[0].n)}, DDoS ${fmt(rb.attacks[1].n)}, reconnaissance ${fmt(rb.attacks[2].n)}. Total ${fmt(rb.total)} flows, split stratified 70, 10 and 20 percent into train, validation and test, keeping 1 to 100 in every split. Test set: ${fmt(rb.testFlows)} flows.`}
     >
       <div className="grid gap-5 md:grid-cols-2">
         {/* a. the target ratio */}
@@ -240,7 +240,7 @@ export function RebalanceDiagram() {
           </svg>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
             <Key swatch={<circle cx="7" cy="7" r="4" fill="var(--signal)" />}>1 attack</Key>
-            <Key swatch={<circle cx="7" cy="7" r="3.5" fill="var(--muted)" fillOpacity="0.55" />}>about 100 normal flows</Key>
+            <Key swatch={<circle cx="7" cy="7" r="3.5" fill="var(--muted)" fillOpacity="0.55" />}>normal flow</Key>
           </div>
         </div>
 
@@ -468,7 +468,7 @@ export function FunnelDiagram() {
                 {Array.from({ length: s.n }, (_, i) => (
                   <span
                     key={i}
-                    className={`a-dim block size-[7px] rounded-[2px] sm:size-3 ${keep.has(i) ? "bg-text" : "bg-faint opacity-40"}`}
+                    className={`a-dim block size-[7px] rounded-[2px] sm:size-3 ${keep.has(i) ? "bg-text" : "border border-faint"}`}
                     style={d(150 + si * 450 + i * 10)}
                   />
                 ))}
@@ -617,6 +617,7 @@ export function ConsensusVoteDiagram() {
       : `${f}: chosen by at least two of Random Forest, ACO and GWO.`;
   return (
     <Diagram
+      interactive
       label={`Consensus vote. Random Forest, ACO and GWO each propose features; a feature is kept if at least two of the three choose it. The Top-10 kept: ${paper.top10.join(", ")}. ${paper.unanimous.join(", ")} were chosen by every method tested; each of the other six by at least two of the three.`}
       caption={
         <>
@@ -650,10 +651,8 @@ export function ConsensusVoteDiagram() {
                     <button
                       type="button"
                       onClick={() => setSel(f)}
-                      onMouseEnter={() => setSel(f)}
-                      onFocus={() => setSel(f)}
                       aria-pressed={on}
-                      className={`grid w-full grid-cols-[1fr_repeat(3,2.75rem)_3.5rem] items-center border-b border-line py-2.5 text-left transition-colors ${on ? "bg-raised" : "hover:bg-raised/60"}`}
+                      className={`grid min-h-11 w-full grid-cols-[1fr_repeat(3,2.75rem)_3.5rem] items-center border-b border-l-2 border-b-line py-2.5 text-left transition-colors ${on ? "border-l-signal bg-raised" : "border-l-transparent hover:bg-raised/60"}`}
                     >
                       <span className={`pl-2 font-mono text-sm ${on ? "text-text" : "text-muted"}`}>{f}</span>
                       {all(f) ? (
@@ -809,11 +808,11 @@ function SmallMultiple({ title, unit, metric, note }: { title: string; unit: str
               <div className="flex items-center gap-2">
                 <div className="h-3.5 flex-1">
                   <div
-                    className={`a-gx h-full rounded-sm ${lr ? "bg-signal" : "bg-muted/60"}`}
+                    className={`a-gx h-full rounded-sm ${lr ? "bg-signal" : "bg-muted"}`}
                     style={{ ...d(200 + i * 160), width: `${Math.max((r[metric] / max) * 100, 1.5)}%` }}
                   />
                 </div>
-                <span className={`w-14 text-right font-mono text-xs ${lr ? "text-signal" : "text-muted"}`}>{r[metric].toFixed(metric === "inferMs" ? 3 : 2)}</span>
+                <span className={`w-14 text-right font-mono text-xs ${lr ? "text-signal" : "text-muted"}`}>{metric === "trainS" ? trainFmt(r[metric]) : r[metric].toFixed(metric === "inferMs" ? 3 : 2)}</span>
               </div>
             </li>
           );
@@ -823,11 +822,14 @@ function SmallMultiple({ title, unit, metric, note }: { title: string; unit: str
   );
 }
 
+/** Training times as the paper prints them: 10.0, 3.14, 48.10. */
+const trainFmt = (s: number) => s.toFixed(Number.isInteger(s) ? 1 : 2);
+
 export function ResultsDiagram() {
   const R = paper.results;
   return (
     <Diagram
-      label={`Results on the 1 to 100 test set of ${fmt(paper.rebalance.testFlows)} flows. Model size: Logistic Regression ${R[0].sizeMB} MB, LightGBM ${R[1].sizeMB} MB, Random Forest ${R[2].sizeMB} MB. Inference per 1,000 flows: ${R[0].inferMs}, ${R[1].inferMs} and ${R[2].inferMs} ms. Training time: ${R[0].trainS}, ${R[1].trainS} and ${R[2].trainS} seconds, LightGBM fastest. ${R.map((r) => `${r.model}: accuracy ${r.accuracy}%, macro F1 ${r.macroF1}%, precision ${r.precision}%, recall ${r.recall}%, ROC-AUC ${r.rocAuc}%, PR-AUC ${r.prAuc}%`).join(". ")}.`}
+      label={`Results on the 1 to 100 test set of ${fmt(paper.rebalance.testFlows)} flows. Model size: Logistic Regression ${R[0].sizeMB.toFixed(2)} MB, LightGBM ${R[1].sizeMB.toFixed(2)} MB, Random Forest ${R[2].sizeMB.toFixed(2)} MB. Inference per 1,000 flows: ${R[0].inferMs}, ${R[1].inferMs} and ${R[2].inferMs} ms. Training time: ${R.map((r) => trainFmt(r.trainS)).join(", ").replace(/, ([^,]+)$/, " and $1")} seconds, LightGBM fastest. ${R.map((r) => `${r.model}: accuracy ${r.accuracy.toFixed(2)}%, macro F1 ${r.macroF1.toFixed(2)}%, precision ${r.precision.toFixed(2)}%, recall ${r.recall.toFixed(2)}%, ROC-AUC ${r.rocAuc.toFixed(2)}%, PR-AUC ${r.prAuc.toFixed(2)}%`).join(". ")}.`}
       caption="Logistic Regression is the smallest and fastest at inference. LightGBM trains faster (3.14 s against 10.0 s), and both tree models catch a larger share of attacks (higher recall)."
     >
       <div className="grid gap-4 md:grid-cols-3">

@@ -14,6 +14,7 @@
   --signal: #f0b43c;
   --signal-ink: #1a1204;
   --cell: #1d3152;
+  --field: #64789a; /* form field edges: 3:1 or more against bg and surface */
   color-scheme: dark;
 }
 :root.light {
@@ -23,10 +24,11 @@
   --line: #d3dae5;
   --text: #0c1626;
   --muted: #4c5a72;
-  --faint: #637086;
-  --signal: #9a6100;
+  --faint: #59657a;
+  --signal: #8a5700;
   --signal-ink: #ffffff;
   --cell: #dde3ec;
+  --field: #808ca0;
   color-scheme: light;
 }
 
@@ -381,4 +383,32 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Dot grid that fades out from one corner (--dots-at). A gradient in the page
+   colour covers the dots; a CSS mask did the same but took seconds to paint on phones. */
+.dot-field {
+  background-image:
+    radial-gradient(ellipse at var(--dots-at, 80% 30%), transparent, var(--bg) 62%),
+    radial-gradient(color-mix(in srgb, var(--line) 60%, transparent) 1.2px, transparent 1.2px);
+  background-size:
+    100% 100%,
+    28px 28px;
+}
+
+/* Case-study steps after the first: laid out only when near the viewport. The
+   pages carry 18 diagrams, and laying them all out at once blocked phones for seconds. */
+.lazy-step {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+/* Sections focused after a jump (tabindex="-1") get no outline: focus moved there, nothing to act on. */
+section[tabindex="-1"]:focus,
+#main:focus {
+  outline: none;
+}
+/* While the compact workflow strip is showing, keep focused and jumped-to content below it (nav + strip = 107px). */
+html:has(nav[aria-label$="compact"]) {
+  scroll-padding-top: 7.5rem;
 }

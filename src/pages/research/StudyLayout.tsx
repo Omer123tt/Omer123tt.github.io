@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { Suspense, useMemo, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { useActiveSection } from "../../hooks/useActiveSection";
@@ -18,13 +18,9 @@ type HeaderProps = {
 export function StudyHeader({ eyebrow, title, summary, facts, byline, workflow }: HeaderProps) {
   return (
     <header className="relative overflow-hidden border-b border-line">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_85%_10%,black,transparent_60%)]"
-        style={{ backgroundImage: "radial-gradient(var(--line) 1.2px, transparent 1.2px)", backgroundSize: "28px 28px" }}
-      />
+      <div aria-hidden="true" className="dot-field pointer-events-none absolute inset-0" style={{ "--dots-at": "85% 10%" } as React.CSSProperties} />
       <div className="relative mx-auto max-w-[1240px] px-5 pb-14 pt-10 sm:px-8 md:pb-20 md:pt-14">
-        <Link to="/#projects" className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-text">
+        <Link to="/#projects" className="inline-flex min-h-11 items-center gap-2 py-1 text-sm text-muted transition-colors hover:text-text">
           <ArrowLeft className="size-4" aria-hidden="true" /> All research
         </Link>
         <p className="rise mt-10 text-sm text-muted">{eyebrow}</p>
@@ -33,7 +29,7 @@ export function StudyHeader({ eyebrow, title, summary, facts, byline, workflow }
         <p className="mt-4 text-sm text-faint">{byline}</p>
 
         {/* Key numbers as a plain row of facts. */}
-        <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-t border-line pt-6">
+        <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 sm:flex sm:flex-wrap sm:gap-x-10">
           {facts.map((f) => (
             <div key={f.label} className="flex flex-col">
               <dt className="order-2 text-sm text-muted">{f.label}</dt>
@@ -57,8 +53,8 @@ export function StudyBody({ steps, children }: { steps: StepDef[]; children: Rea
         <ol className="sticky top-28 space-y-1.5 border-l border-line text-sm">
           {steps.map((s, i) => (
             <li key={s.id}>
-              <a
-                href={`#${s.id}`}
+              <Link
+                to={{ hash: s.id }}
                 aria-current={active === s.id ? "location" : undefined}
                 className={`-ml-px block border-l py-0.5 pl-4 transition-colors hover:text-text ${
                   active === s.id ? "border-signal text-text" : "border-transparent text-muted hover:border-faint"
@@ -66,7 +62,7 @@ export function StudyBody({ steps, children }: { steps: StepDef[]; children: Rea
               >
                 <span className="mr-2 font-mono text-faint">{String(i + 1).padStart(2, "0")}</span>
                 {s.title}
-              </a>
+              </Link>
             </li>
           ))}
         </ol>
@@ -78,13 +74,18 @@ export function StudyBody({ steps, children }: { steps: StepDef[]; children: Rea
 
 export function Step({ step, n, children, diagram }: { step: StepDef; n: number; children: ReactNode; diagram?: ReactNode }) {
   return (
-    <section id={step.id} aria-labelledby={`${step.id}-h`} className="scroll-mt-32">
+    <section id={step.id} aria-labelledby={`${step.id}-h`} className={n > 1 ? "lazy-step" : undefined}>
       <p className="font-mono text-sm text-signal">{String(n).padStart(2, "0")}</p>
       <h2 id={`${step.id}-h`} className="h3 mt-2 text-[clamp(1.6rem,3vw,2.25rem)]">
         {step.title}
       </h2>
       <div className="measure mt-5 space-y-4 text-[1.05rem] leading-relaxed">{children}</div>
-      {diagram && <div className="mt-9">{diagram}</div>}
+      {/* Its own boundary, so React hydrates each diagram in a separate task instead of one long one. */}
+      {diagram && (
+        <Suspense fallback={null}>
+          <div className="mt-9">{diagram}</div>
+        </Suspense>
+      )}
     </section>
   );
 }

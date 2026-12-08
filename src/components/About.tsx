@@ -9,6 +9,8 @@ export function About() {
           <div className="lg:sticky lg:top-28">
           <img
             src={profile.photo.about}
+            srcSet={`${profile.photo.about.replace(".webp", "-280.webp")} 280w, ${profile.photo.about} 520w`}
+            sizes="17rem"
             alt={`${profile.fullName}`}
             width={520}
             height={669}

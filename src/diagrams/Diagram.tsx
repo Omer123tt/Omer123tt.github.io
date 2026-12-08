@@ -28,14 +28,16 @@ type Props = {
   caption?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Has buttons inside: exposed as a labelled group, since an image role would hide them. */
+  interactive?: boolean;
 };
 
 /** Frame for every case-study diagram: role="img" with a full label, animates once when seen. */
-export function Diagram({ label, caption, children, className = "" }: Props) {
+export function Diagram({ label, caption, children, className = "", interactive }: Props) {
   const { ref, seen } = useSeenOnce<HTMLElement>();
   return (
     <figure ref={ref} data-on={seen || undefined} className={`dg rounded-2xl border border-line bg-surface p-4 sm:p-7 ${className}`}>
-      <div role="img" aria-label={label}>
+      <div role={interactive ? "group" : "img"} aria-label={label}>
         {children}
       </div>
       {caption && <figcaption className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted">{caption}</figcaption>}

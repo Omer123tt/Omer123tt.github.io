@@ -8,7 +8,7 @@ type Status = { kind: "idle" | "sending" | "sent" | "error"; text?: string };
 const reasons = ["Master's or research supervision", "Job opportunity", "Research collaboration", "Something else"];
 
 const field =
-  "w-full rounded-xl border border-line bg-bg px-4 py-3 text-text placeholder:text-faint transition-colors focus:border-signal focus:outline-none";
+  "w-full rounded-xl border border-[var(--field)] bg-bg px-4 py-3 text-text placeholder:text-faint transition-colors focus:border-signal focus:outline-none aria-[invalid=true]:border-signal";
 
 export function Contact() {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -35,11 +35,54 @@ export function Contact() {
     const reason = String(data.get("reason") || "");
     const message = String(data.get("message") || "").trim();
 
-    // No form service configured: hand the message to the visitor's email app.
+    // Mark the field in error and point it at the status message below the form.
+    const flag = (field: string | null) =>
+      ["name", "email", "message"].forEach((n) => {
+        const el = form.elements.namedItem(n) as HTMLElement | null;
+        if (n === field) {
+          el?.setAttribute("aria-invalid", "true");
+          el?.setAttribute("aria-describedby", "contact-status");
+          el?.focus();
+        } else {
+          el?.removeAttribute("aria-invalid");
+          el?.removeAttribute("aria-describedby");
+        }
+      });
+    if (!name) {
+      flag("name");
+      setStatus({ kind: "error", text: "Please add your name." });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      flag("email");
+      setStatus({ kind: "error", text: "Please check your email address." });
+      return;
+    }
+    if (message.length < 10) {
+      flag("message");
+      setStatus({ kind: "error", text: "Please add a short message (10 characters or more)." });
+      return;
+    }
+    flag(null);
+
+    // No form service configured: hand the message to the visitor's email app, and copy it
+    // too, so nothing is lost on a device without one.
     if (!profile.web3formsKey) {
       const body = `${message}\n\n${name}\n${email}`;
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(body);
+        copied = true;
+      } catch {
+        /* clipboard unavailable */
+      }
       window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`${reason}: message from ${name}`)}&body=${encodeURIComponent(body)}`;
-      setStatus({ kind: "sent", text: "Your email app should open with the message ready to send." });
+      setStatus({
+        kind: "sent",
+        text: copied
+          ? `Your email app should open with the message. If it doesn't, the message is copied: paste it into an email to ${profile.email}.`
+          : `Your email app should open with the message. If it doesn't, please email ${profile.email}.`,
+      });
       return;
     }
 
@@ -82,14 +125,14 @@ export function Contact() {
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <a href={`mailto:${profile.email}`} className="link font-display text-xl font-medium tracking-tight sm:text-2xl">
+            <a href={`mailto:${profile.email}`} className="link inline-flex min-h-11 items-center font-display text-xl font-medium tracking-tight sm:text-2xl">
               {profile.email}
             </a>
             <button
               type="button"
               onClick={copyEmail}
-              aria-label={copied ? "Email copied" : "Copy email address"}
-              className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:text-text"
+              aria-label="Copy email address"
+              className="grid size-11 place-items-center rounded-full border border-line text-muted transition-colors hover:text-text"
             >
               {copied ? <Check className="size-4 text-signal" /> : <Copy className="size-4" />}
             </button>
@@ -98,34 +141,34 @@ export function Contact() {
             </span>
           </div>
 
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-6 space-y-1">
             <li>
-              <a href={profile.socials.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 text-muted transition-colors hover:text-text">
-                <LinkedInIcon /> LinkedIn
+              <a href={profile.socials.linkedin} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-3 text-muted transition-colors hover:text-text">
+                <LinkedInIcon /> LinkedIn<span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
             <li>
-              <a href={profile.socials.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 text-muted transition-colors hover:text-text">
-                <GitHubIcon /> github.com/Omer123tt
+              <a href={profile.socials.github} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-3 text-muted transition-colors hover:text-text">
+                <GitHubIcon /> github.com/Omer123tt<span className="sr-only"> (opens in new tab)</span>
               </a>
             </li>
             <li>
-              <a href={profile.cv} download className="inline-flex items-center gap-3 text-muted transition-colors hover:text-text">
+              <a href={profile.cv} download className="inline-flex min-h-11 items-center gap-3 text-muted transition-colors hover:text-text">
                 <Download className="size-5" aria-hidden="true" /> Download CV (PDF)
               </a>
             </li>
           </ul>
         </div>
 
-        <form onSubmit={onSubmit} className="grid gap-5 lg:col-span-6 lg:col-start-7" noValidate={false}>
+        <form onSubmit={onSubmit} className="grid content-start gap-5 self-start lg:col-span-6 lg:col-start-7" noValidate>
           <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} aria-hidden="true" />
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="grid gap-2">
-              <span className="text-sm text-muted">Your name</span>
+              <span className="text-sm text-muted">Your name (required)</span>
               <input name="name" required autoComplete="name" className={field} />
             </label>
             <label className="grid gap-2">
-              <span className="text-sm text-muted">Your email</span>
+              <span className="text-sm text-muted">Your email (required)</span>
               <input name="email" type="email" required autoComplete="email" className={field} />
             </label>
           </div>
@@ -138,7 +181,7 @@ export function Contact() {
             </select>
           </label>
           <label className="grid gap-2">
-            <span className="text-sm text-muted">Message</span>
+            <span className="text-sm text-muted">Message (required)</span>
             <textarea name="message" required minLength={10} rows={6} className={`${field} resize-y`} />
           </label>
           <div className="flex flex-wrap items-center gap-5">
@@ -148,9 +191,10 @@ export function Contact() {
               className="inline-flex items-center gap-2 rounded-full bg-signal px-7 py-3 font-medium text-signal-ink transition-transform hover:-translate-y-0.5 disabled:opacity-60"
             >
               <Send className="size-4" aria-hidden="true" />
-              {status.kind === "sending" ? "Sending…" : "Send message"}
+              {status.kind === "sending" ? "Sending…" : profile.web3formsKey ? "Send message" : "Open in my email app"}
             </button>
             <p
+              id="contact-status"
               role="status"
               aria-live="polite"
               className={`text-sm ${status.kind === "error" ? "text-signal" : "text-muted"}`}

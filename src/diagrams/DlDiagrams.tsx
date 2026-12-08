@@ -40,7 +40,8 @@ export function ImbalanceDiagram() {
             style={{ ...d(i * 160), width: `${b.pct}%`, background: `color-mix(in srgb, ${b.fill} ${b.op * 100}%, transparent)` }}
           >
             {b.pct > 10 && (
-              <span className="px-2 font-mono text-xs" style={{ color: i === 0 ? b.text : "#0d1526" }}>
+              // Phones: only the widest block keeps its label; the legend below lists every value.
+              <span className={`whitespace-nowrap px-2 font-mono text-xs ${b.pct < 20 ? "max-sm:hidden" : ""}`} style={{ color: i === 0 ? b.text : "#0d1526" }}>
                 {b.name} {b.pct.toFixed(2)}%
               </span>
             )}
@@ -48,7 +49,10 @@ export function ImbalanceDiagram() {
         ))}
       </div>
       <div className="mt-1 flex justify-end font-mono text-xs">
-        <span className="border-x border-b border-line px-2 pb-0.5 text-text">macro: benign {benign.pct}% vs attacks {attackPct}% ↑</span>
+        <span className="whitespace-nowrap border-x border-b border-line px-2 pb-0.5 text-text">
+          macro: benign {benign.pct}% vs <span className="max-sm:hidden">attacks </span>
+          {attackPct}% ↑
+        </span>
       </div>
 
       <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-5">
@@ -106,7 +110,7 @@ export function TwoStageDiagram() {
   const maxFam = dl.final.families[0].n;
   return (
     <Diagram
-      label={`Two-stage rebalancing, real samples only. Stage I, class cap: each class is capped at ${fmt(s1.cap)} samples, so the full ${fmt(s1.full)} flows become a planned working set of ${fmt(s1.after)} without dropping rare classes. Stage II, 70:30 redistribution: benign goes from ${s2.benignBefore}% to ${s2.benignAfter}%, attacks from ${s2.attackBefore}% to ${s2.attackAfter}%, with attack families kept in their original proportions. Final set ${fmt(dl.final.total)} flows: ${dl.final.families.map((f) => `${f.name} ${fmt(f.n)} (${f.pct.toFixed(2)}%)`).join(", ")}. Then a stratified 70, 15, 15 split.`}
+      label={`Two-stage rebalancing, real samples only. Stage I, class cap: each class is capped at ${fmt(s1.cap)} samples, so the full ${fmt(s1.full)} flows become a planned working set of ${fmt(s1.after)} without dropping rare classes. Stage II, 70:30 redistribution: benign goes from ${s2.benignBefore}% (its share in the working window) to ${s2.benignAfter}%, attacks from ${s2.attackBefore}% to ${s2.attackAfter}%, with attack families kept in their original proportions. Final set ${fmt(dl.final.total)} flows: ${dl.final.families.map((f) => `${f.name} ${fmt(f.n)} (${f.pct.toFixed(2)}%)`).join(", ")}. Then a stratified 70, 15, 15 split.`}
       caption="No synthetic data: both stages only choose which real flows to keep. Stage I bar heights are illustrative; the counts are from the report."
     >
       <div className="grid gap-5 lg:grid-cols-2">
@@ -130,8 +134,8 @@ export function TwoStageDiagram() {
               );
             })}
             <line className="a-draw" pathLength={1} style={d(500)} x1="2" x2="298" y1={capY} y2={capY} stroke="var(--signal)" strokeWidth="2" strokeDasharray="1" />
-            <rect x="160" y={capY - 26} width="136" height="20" rx="4" fill="var(--bg)" />
-            <text x="294" y={capY - 11} textAnchor="end" fontSize="13" fill="var(--signal)" fontFamily="var(--font-mono)">
+            <rect x="150" y={capY - 29} width="146" height="23" rx="4" fill="var(--bg)" />
+            <text x="294" y={capY - 12} textAnchor="end" fontSize="15" fill="var(--signal)" fontFamily="var(--font-mono)">
               cap {fmt(s1.cap)}
             </text>
           </svg>
@@ -142,7 +146,7 @@ export function TwoStageDiagram() {
           <p className="font-mono text-xs text-muted">Stage II · 70 : 30 redistribution</p>
           <div className="mt-3 space-y-3">
             {[
-              { k: "before", b: s2.benignBefore, a: s2.attackBefore },
+              { k: "before (working window)", b: s2.benignBefore, a: s2.attackBefore },
               { k: "after", b: s2.benignAfter, a: s2.attackAfter },
             ].map((row, i) => (
               <div key={row.k}>
@@ -192,7 +196,7 @@ function Cells({ n, lit, size = "sm" }: { n: number; lit?: number; size?: "sm" |
   return (
     <div className="flex flex-wrap gap-[3px]">
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className={`block rounded-[2px] ${size === "md" ? "size-3" : "size-2"} ${lit === undefined || i < lit ? "bg-text" : "bg-faint/30"}`} />
+        <span key={i} className={`block rounded-[2px] ${size === "md" ? "size-3" : "size-2"} ${lit === undefined || i < lit ? "bg-text" : "border border-faint"}`} />
       ))}
     </div>
   );
@@ -294,6 +298,7 @@ export function BordaDiagram() {
   const cur = rows.find((r) => r.name === sel)!;
   return (
     <Diagram
+      interactive
       label={`Final vote. Each of the five methods contributes its top ${S.perMethod}. Vote count is how many methods chose a feature; the weighted Borda score adds 15 minus rank plus 1 across methods, so a high rank counts more, up to ${maxScore}. Chosen by all five methods: ${dl.stable.map((s) => `${s.name}, Borda ${s.borda}`).join("; ")}. Other key selected features: ${dl.otherSelected.join(", ")}. The final ${S.final} are the top ${S.final} by Borda score.`}
       caption={
         <>
@@ -317,9 +322,7 @@ export function BordaDiagram() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => setSel(r.name)}
-                onMouseEnter={() => setSel(r.name)}
-                onFocus={() => setSel(r.name)}
-                className={`grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 border-b border-line py-2.5 text-left transition-colors sm:grid-cols-[11rem_auto_1fr] ${on ? "bg-raised" : "hover:bg-raised/60"}`}
+                className={`grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 border-b border-l-2 border-b-line py-2.5 text-left transition-colors sm:grid-cols-[11rem_auto_1fr] ${on ? "border-l-signal bg-raised" : "border-l-transparent hover:bg-raised/60"}`}
               >
                 <span className={`col-span-2 pl-2 text-sm sm:col-span-1 ${stable ? "font-medium text-text" : "text-muted"}`}>{r.name}</span>
                 <span className="flex gap-1 pl-2 sm:pl-0" aria-hidden="true">
@@ -400,7 +403,7 @@ export function FeatureMapDiagram() {
         .filter((f) => f.cluster === c)
         .map((f) => `${f.name} (${f.catches})`)
         .join(", ")}`).join(". ")}.`}
-      caption="Ten of the fifteen selected features, grouped by the kind of attack behaviour each one exposes."
+      caption="Ten of the fifteen selected features, grouped by the kind of attack behaviour each one exposes. The clusters merge some of the report's groups: Number (flow dynamics) sits with volume, and TCP and protocol fields are paired."
     >
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CLUSTERS.map((c, i) => (
@@ -532,7 +535,7 @@ function MetricPanel({ metric, title }: { metric: M; title: string }) {
           const cnn = r.short === "1D-CNN";
           return (
             <div key={r.short} className="relative flex-1">
-              <div className={`a-gy absolute inset-x-0 bottom-0 rounded-t-sm ${cnn ? "bg-signal" : "bg-muted/60"}`} style={{ ...d(200 + i * 150), height: `${r[metric]}%` }} />
+              <div className={`a-gy absolute inset-x-0 bottom-0 rounded-t-sm ${cnn ? "bg-signal" : "bg-muted"}`} style={{ ...d(200 + i * 150), height: `${r[metric]}%` }} />
               <span
                 className={`a-fade absolute inset-x-0 text-center font-mono text-xs ${cnn ? "text-signal" : "text-muted"}`}
                 style={{ ...d(500 + i * 150), bottom: `calc(${r[metric]}% + 4px)` }}
@@ -560,7 +563,7 @@ export function DlResultsDiagram() {
   return (
     <Diagram
       label={`Test results for three classifiers on the same 15 features. ${R.map((r) => `${r.model}: accuracy ${r.accuracy}%, macro F1 ${r.macroF1}%, weighted F1 ${r.weightedF1}%, training ${r.trainS} s, inference ${r.inferS} s`).join(". ")}. Macro F1 is much lower than accuracy for every model.`}
-      caption="Each step from LR to MLP to 1D-CNN improves all three scores. Macro F1, which weighs all 34 classes equally, stays near 40%: strong on the big classes, weak on many small attack types."
+      caption="Each step from LR to MLP to 1D-CNN improves all three scores. Macro F1, which weighs all 34 classes equally, stays between 34% and 41%: strong on the big classes, weak on many small attack types."
     >
       <div className="grid gap-4 sm:grid-cols-3">
         <MetricPanel metric="accuracy" title="Accuracy" />
@@ -576,7 +579,7 @@ export function DlResultsDiagram() {
               <span className={`text-xs ${r.short === "LR" ? "font-semibold text-text" : "text-muted"}`}>{r.short}</span>
               <div className="flex items-center gap-2">
                 <div className="h-3.5 flex-1">
-                  <div className={`a-gx h-full rounded-sm ${r.short === "LR" ? "bg-text" : r.short === "1D-CNN" ? "bg-signal" : "bg-muted/60"}`} style={{ ...d(300 + i * 150), width: `${Math.max((r.inferS / maxInf) * 100, 1.2)}%` }} />
+                  <div className={`a-gx h-full rounded-sm ${r.short === "LR" ? "bg-text" : r.short === "1D-CNN" ? "bg-signal" : "bg-muted"}`} style={{ ...d(300 + i * 150), width: `${Math.max((r.inferS / maxInf) * 100, 1.2)}%` }} />
                 </div>
                 <span className="shrink-0 whitespace-nowrap text-right font-mono text-xs text-muted">
                   {r.inferS.toFixed(2)} s{r.short === "LR" ? " · fastest" : ""}

@@ -1,6 +1,6 @@
 import { publication as p } from "./data/profile";
 
-/* "Omer Kamal Mohammed Abdalrhman" → family name "Abdalrhman", given "Omer Kamal Mohammed". */
+/* Last word is the family name: "Omer Kamal" → family "Kamal", given "Omer" (as on the paper). */
 const split = (name: string) => {
   const parts = name.split(" ");
   return { family: parts.at(-1)!, given: parts.slice(0, -1) };
@@ -33,6 +33,7 @@ export function citation() {
     return `${family}, ${given.map((g) => `${g[0]}.`).join(" ")}`;
   });
   const list = names.length > 1 ? `${names.slice(0, -1).join(", ")}, & ${names.at(-1)}` : names[0];
-  const tail = p.doi ? `https://doi.org/${p.doi}` : `${p.status}.`;
-  return `${list} (${p.year}). ${p.title}. In ${p.venue}, ${p.series}${p.pages ? ` (pp. ${p.pages})` : ""}. ${p.publisher}. ${tail}`;
+  // APA: "(in press)" takes the place of the year until the paper is out.
+  const tail = p.doi ? ` https://doi.org/${p.doi}` : "";
+  return `${list} (${p.doi ? p.year : p.status.toLowerCase()}). ${p.title}. In ${p.venue}, ${p.series}${p.pages ? ` (pp. ${p.pages})` : ""}. ${p.publisher}.${tail}`;
 }
