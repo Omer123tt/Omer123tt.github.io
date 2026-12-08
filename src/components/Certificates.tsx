@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Award, ChevronDown, ExternalLink, X } from "lucide-react";
 import { achievements, certificates, type Certificate } from "../data/profile";
 import { Section } from "./Section";
@@ -23,14 +22,11 @@ function Lightbox({ cert, onClose }: { cert: Certificate; onClose: () => void })
     };
   }, [onClose]);
   return (
-    <motion.div
+    <div
       role="dialog"
       aria-modal="true"
       aria-label={cert.title}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4"
+      className="fade-in fixed inset-0 z-50 grid place-items-center bg-black/80 p-4"
       onClick={onClose}
     >
       <div className="relative max-h-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
@@ -45,13 +41,12 @@ function Lightbox({ cert, onClose }: { cert: Certificate; onClose: () => void })
         </button>
         <img src={cert.image} alt={`${cert.title}, ${cert.issuer}`} className="max-h-[80vh] rounded-lg" />
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 function Row({ c, onPreview }: { c: Certificate; onPreview: (c: Certificate) => void }) {
   const [open, setOpen] = useState(false);
-  const reduce = useReducedMotion();
   const expandable = !!(c.note || c.credentialId || c.image || c.url);
   const head = (
     <>
@@ -79,14 +74,9 @@ function Row({ c, onPreview }: { c: Certificate; onPreview: (c: Certificate) => 
       ) : (
         <div className="flex items-start justify-between gap-6 py-4">{head}</div>
       )}
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={reduce ? false : { height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
+      {expandable && (
+        <div className="collapse" data-open={open} inert={!open}>
+          <div>
             <div className="space-y-2 pb-5 text-sm text-muted">
               {c.note && <p>{c.note}</p>}
               {c.credentialId && <p>Credential ID: {c.credentialId}</p>}
@@ -103,9 +93,9 @@ function Row({ c, onPreview }: { c: Certificate; onPreview: (c: Certificate) => 
                 )}
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </li>
   );
 }
@@ -147,7 +137,7 @@ export function Certificates() {
         })}
       </div>
 
-      <AnimatePresence>{preview && <Lightbox cert={preview} onClose={() => setPreview(null)} />}</AnimatePresence>
+      {preview && <Lightbox cert={preview} onClose={() => setPreview(null)} />}
     </Section>
   );
 }

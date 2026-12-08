@@ -3,7 +3,7 @@
 Personal website of Omer Kamal Mohammed Abdalrhman, IoT security researcher.
 Live at https://omer123tt.github.io
 
-Built with React, TypeScript, Vite, Tailwind CSS v4, Framer Motion and Lucide icons.
+Built with React, TypeScript, Vite, Tailwind CSS v4, React Router and Lucide icons. Pages are pre-rendered at build time.
 
 ## Run it on your computer
 
@@ -30,11 +30,48 @@ Almost everything lives in **`src/data/profile.ts`**:
 | Certificates (add `image` or `url` to show a preview/verify link) | `certificates` |
 | Achievements and "How I can help" | `achievements`, `services` |
 
+### Things only you can fill in (all in `profile.ts`)
+
+| What | Where | What happens |
+| --- | --- | --- |
+| Paper abstract, pages, DOI | `publication.abstract`, `.pages`, `.doi` | Shown on the paper page; the DOI adds a "Read on Springer" button and goes into the BibTeX |
+
+## Pages
+
+- `/` — home. The hero shows a **simulation** of a lightweight IDS (synthetic traffic, clearly labelled).
+- `/research/iot-ids/` — the Springer paper, step by step, with a custom diagram for every step
+  and the publication block (Copy BibTeX).
+- `/research/dl-ids/` — the B.Tech deep learning project, built the same way.
+
+The text and every number on these two pages come from `content/paper-case-study.md` and
+`content/dl-case-study.md`; the numbers live in `src/data/studies.ts` and the diagrams in
+`src/diagrams/`. To change a number, change it in the content file and in `studies.ts`.
+- `/cv/` — a one-page CV built from `profile.ts`, with a QR code. "Print or save as PDF" gives a clean A4 page.
+
+## Tailored links
+
+Send a link made for the reader:
+
+- `https://omer123tt.github.io/?for=research` — admissions committees: leads with the research.
+- `https://omer123tt.github.io/?for=gulf` — employers: leads with GRC and security skills.
+
+The status line, the main button and the order of sections change. Edit them in `audiences` in `profile.ts`.
+
+## Shortcuts
+
+Press **Ctrl+K** (⌘K on a Mac) to search the site. Type **>** in the search box for a small terminal (`help`).
+
+## Build
+
+`npm run build` type-checks, builds, then runs `scripts/prerender.mjs`, which writes a ready-made HTML file
+for every page (fast first paint, readable by Google and Scholar), the link-preview images in `dist/og/`,
+a `404.html` and a `sitemap.xml`. New case studies get all of this automatically.
+
 ## Replace images and the CV
 
 - Portraits: `images/omer-studio.jpg` (hero) and `images/profile.jpg` (About).
   Keep the same file names, or change the paths in `profile.photo`.
-- Certificate scans: put them in `images/certificates/` and set `image: "images/certificates/name.jpg"` on the certificate.
+- Certificate scans: put them in `images/certificates/` and set `image: "/images/certificates/name.jpg"` on the certificate.
 - CV: replace `cv/Omer_Kamal_CV.pdf` (same name).
 
 ## Contact form

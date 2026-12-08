@@ -1,7 +1,7 @@
 /* =====================================================================
    PERSONAL DATA — edit this file to update the whole website.
    Everything you see on the site (text, links, projects, certificates)
-   comes from here. Images live in /public/images, the CV in /public/cv.
+   comes from here. Images live in /images, the CV in /cv (top-level folders).
    ===================================================================== */
 
 export const profile = {
@@ -16,8 +16,8 @@ export const profile = {
   intro:
     "Every camera, sensor and smart meter on a network is another way in, and most are too small to run normal security software. I build intrusion detection that is light enough to run on them. My first paper, in press with Springer, detects attacks in IoT traffic with 99.89% accuracy using only 10 features.",
   email: "omekmhd@gmail.com",
-  cv: "cv/Omer_Kamal_CV.pdf",
-  photo: { hero: "images/omer-studio.jpg", about: "images/profile.jpg" },
+  cv: "/cv/Omer_Kamal_CV.pdf",
+  photo: { hero: "/images/omer-studio.jpg", about: "/images/profile.jpg" },
   socials: {
     linkedin: "https://www.linkedin.com/in/omer-kamal-mohammed-abdalrhman-773986204",
     github: "https://github.com/Omer123tt",
@@ -123,7 +123,7 @@ export const timeline: TimelineItem[] = [
     text: "Part-time research that led to a first-author Springer paper.",
     points: [
       "Designed consensus feature selection with Random Forest, Ant Colony and Grey Wolf",
-      "Reached 99.89% on UNSW Bot-IoT with 10 features and 0.087 ms per sample",
+      "Reached 99.89% accuracy and 93.45% macro F1 on UNSW Bot-IoT with 10 features, at 0.087 ms per 1,000 flows",
       "Wrote the paper and presented it at IC2NS² 2026 (January 2026)",
     ],
   },
@@ -164,6 +164,10 @@ export type Project = {
   live?: string; // add a live demo link if there is one
   figure?: "consensus" | "pipeline";
   featured?: boolean;
+  /** Featured projects have a case-study page at /research/<slug>/ */
+  slug?: string;
+  /** Headline numbers shown on the project card and in its link preview. */
+  stats?: { value: string; label: string }[];
 };
 
 export const projects: Project[] = [
@@ -175,15 +179,21 @@ export const projects: Project[] = [
     year: "2026",
     title: "A Lightweight and Adaptive Intrusion Detection Framework for IoT Using Smart Feature Selection",
     summary:
-      "Random Forest, Ant Colony Optimization and Grey Wolf Optimizer rank the traffic features independently. Only the features they agree on are kept, and Logistic Regression makes the decision.",
-    result: "99.89% accuracy on UNSW Bot-IoT with 10 features and 0.087 ms per sample",
+      "Random Forest, Ant Colony Optimization and Grey Wolf Optimizer each propose traffic features; a feature is kept if at least two of the three choose it. Logistic Regression then decides on just those 10.",
+    result: "99.89% accuracy and 93.45% macro F1 on UNSW Bot-IoT with 10 features, at 0.087 ms per 1,000 flows",
     details: [
       "IC2NS² 2026, Springer Lecture Notes in Networks and Systems (in press)",
       "With Raj Vikram, Mhamad Bakro and Hussein Dawod",
       "Accepted December 2025, presented January 2026",
     ],
     stack: ["Python", "scikit-learn", "Random Forest", "ACO", "GWO", "Logistic Regression"],
-    repo: "https://github.com/Omer123tt",
+    // Code: the original was lost; a clean re-implementation is planned. Add `repo` when it exists.
+    slug: "iot-ids",
+    stats: [
+      { value: "99.89%", label: "accuracy" },
+      { value: "93.45%", label: "macro F1" },
+      { value: "0.087 ms", label: "per 1,000 flows" },
+    ],
   },
   {
     id: "dl",
@@ -191,13 +201,18 @@ export const projects: Project[] = [
     figure: "pipeline",
     kind: "B.Tech major project",
     year: "2026",
-    title: "Lightweight Deep Learning-Based IoT Intrusion Detection",
+    title: "A Lightweight Deep Learning-Based Intrusion Detection System for IoT Using Smart Feature Selection",
     summary:
-      "Filter, embedded and swarm selectors (PSO, ACO, GWO) vote by Borda count to cut 39 features to 15, then a compact 1D-CNN classifies the traffic across 34 attack classes.",
-    result: "90.7% accuracy and 89.4% weighted F1 across 34 classes on CICIoT2023",
+      "On CICIoT2023, five feature-selection methods vote 39 traffic features down to 15, and a compact 1D-CNN classifies 34 traffic classes (benign plus 33 attack types).",
+    result: "90.72% accuracy, 89.42% weighted F1 and 41.44% macro F1 across 34 classes on CICIoT2023",
     details: ["With Abubakar Yusuf, supervised by Dr. Raj Vikram", "Final report March 2026"],
-    stack: ["Python", "1D-CNN", "PSO", "ACO", "GWO", "CICIoT2023"],
-    repo: "https://github.com/Omer123tt",
+    stack: ["Python", "1D-CNN", "MLP", "PSO", "ACO", "GWO", "CICIoT2023"],
+    slug: "dl-ids",
+    stats: [
+      { value: "90.72%", label: "accuracy" },
+      { value: "89.42%", label: "weighted F1" },
+      { value: "41.44%", label: "macro F1" },
+    ],
   },
   {
     id: "secureguard",
@@ -240,7 +255,7 @@ export type Certificate = {
   group: "Security" | "Training";
   note?: string;
   credentialId?: string;
-  image?: string; // e.g. "images/certificates/palo-alto.jpg" — shows a preview when set
+  image?: string; // e.g. "/images/certificates/palo-alto.jpg" — shows a preview when set
   url?: string; // verification link, if any
 };
 
@@ -355,9 +370,98 @@ export const services = [
 
 export const nav = [
   { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
   { id: "projects", label: "Research" },
+  { id: "skills", label: "Skills" },
+  { id: "governance", label: "GRC" },
   { id: "experience", label: "Experience" },
   { id: "certificates", label: "Certificates" },
   { id: "contact", label: "Contact" },
 ];
+
+/* ---------------------------------------------------------------------
+   PUBLICATION — shown on the paper's case-study page, with "Copy BibTeX"
+   and Google Scholar tags. Fill in `abstract`, `pages` and `doi` when the
+   book is out; the Springer button appears as soon as `doi` is set.
+   --------------------------------------------------------------------- */
+export const publication = {
+  projectId: "paper",
+  title: "A Lightweight and Adaptive Intrusion Detection Framework for IoT Using Smart Feature Selection",
+  authors: ["Omer Kamal", "Raj Vikram", "Mhamad Bakro", "Hussein Dawod"], // as on the paper
+  venue: "IC2NS² 2026",
+  series: "Lecture Notes in Networks and Systems",
+  publisher: "Springer",
+  year: "2026",
+  status: "In press",
+  abstract: "", // paste the published abstract here
+  pages: "",
+  doi: "", // e.g. "10.1007/978-3-..."; adds the Springer link and DOI to the citation
+  bibKey: "kamal2026lightweight",
+};
+
+/* ---------------------------------------------------------------------
+   TAILORED LINKS — send https://omer123tt.github.io/?for=research to
+   admissions committees and ?for=gulf to employers. The page leads with
+   what that reader cares about. Section ids are in the order shown.
+   --------------------------------------------------------------------- */
+export const audiences = {
+  default: {
+    status: profile.status,
+    cta: { label: "Read the research", href: "#projects" },
+    order: ["about", "projects", "skills", "governance", "experience", "certificates", "services"],
+  },
+  research: {
+    status: "Applying for a research Master's starting in 2027",
+    cta: { label: "Read the paper", href: "/research/iot-ids/" },
+    order: ["projects", "about", "experience", "skills", "certificates", "governance", "services"],
+  },
+  gulf: {
+    status: "Open to entry-level cybersecurity and GRC roles in the Gulf",
+    cta: { label: "See how I work with GRC", href: "#governance" },
+    order: ["about", "governance", "skills", "experience", "projects", "certificates", "services"],
+  },
+} as const;
+export type Audience = keyof typeof audiences;
+
+/* ---------------------------------------------------------------------
+   DETECTION → GOVERNANCE — how my technical work relates to ISO/IEC
+   27001:2022 Annex A controls and NIST CSF 2.0. A study mapping, not a
+   claim of certification.
+   --------------------------------------------------------------------- */
+export const governance = [
+  {
+    work: "Lightweight intrusion detection on IoT traffic",
+    source: "Springer paper",
+    iso: ["8.16 Monitoring activities", "8.20 Networks security"],
+    nist: "DE.CM Continuous monitoring",
+  },
+  {
+    work: "Classifying 34 attack types in IoT traffic",
+    source: "B.Tech major project",
+    iso: ["5.25 Assessment and decision on information security events"],
+    nist: "DE.AE Adverse event analysis",
+  },
+  {
+    work: "Threat detection and incident response tasks",
+    source: "Pinnacle Labs internship",
+    iso: ["5.26 Response to information security incidents"],
+    nist: "RS.MA Incident management",
+  },
+  {
+    work: "Malware analysis (40-hour programme)",
+    source: "MNIT Jaipur",
+    iso: ["8.7 Protection against malware"],
+    nist: "DE.AE Adverse event analysis",
+  },
+];
+
+/* ---------------------------------------------------------------------
+   HERO DEMO — a simulation, clearly labelled as one: synthetic flows and a
+   toy rule. The feature names are the real Top-10 from the paper.
+   --------------------------------------------------------------------- */
+export const demo = {
+  featuresAreReal: true,
+  // The paper's final Top-10 (content/paper-case-study.md)
+  features: ["dpkts", "spkts", "proto", "dur", "byte_rate", "flgs", "dbytes", "sbytes", "sum", "min"],
+  attacks: ["DDoS", "DoS", "Reconnaissance"], // the three Bot-IoT attack families used in the paper
+  devices: ["camera", "thermostat", "smart meter", "door lock", "sensor hub", "smart plug"],
+};

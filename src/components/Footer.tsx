@@ -5,7 +5,7 @@ const YEAR = new Date().getFullYear();
 
 export function Footer() {
   return (
-    <footer className="border-t border-line">
+    <footer className="no-print border-t border-line">
       <div className="mx-auto flex max-w-[1240px] flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="font-display text-2xl font-semibold tracking-tight">{profile.name}</p>
@@ -15,7 +15,7 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
             {nav.map((n) => (
               <li key={n.id}>
-                <a href={`#${n.id}`} className="hover:text-text">
+                <a href={`/#${n.id}`} className="hover:text-text">
                   {n.label}
                 </a>
               </li>
@@ -31,9 +31,12 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <p className="mx-auto max-w-[1240px] px-5 pb-10 text-xs text-faint sm:px-8">
-        © {YEAR} {profile.fullName}
-      </p>
+      <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-3 px-5 pb-10 text-xs text-faint sm:px-8">
+        <p>© {YEAR} {profile.fullName}</p>
+        <p>
+          <a href="/cv/" className="hover:text-text">One-page CV</a> · Press Ctrl+K to search, or type &gt; in it for a terminal
+        </p>
+      </div>
     </footer>
   );
 }

@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { skills } from "../data/profile";
 import { Section } from "./Section";
 
 /* Each skill can say where it was used. Hover, focus or tap a skill to see it. */
 export function Skills() {
   const [active, setActive] = useState<{ group: string; name: string; usedIn?: string } | null>(null);
-  const reduce = useReducedMotion();
 
   return (
     <Section
@@ -45,15 +43,8 @@ export function Skills() {
               })}
             </ul>
             <div className="mt-5 min-h-[1.6rem] text-sm text-muted" aria-live="polite">
-              <AnimatePresence mode="wait">
-                {active?.group === g.name && (
-                  <motion.p
-                    key={active.name}
-                    initial={reduce ? false : { opacity: 0, x: -6 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={reduce ? { opacity: 0 } : { opacity: 0 }}
-                    transition={{ duration: 0.18 }}
-                  >
+              {active?.group === g.name && (
+                  <p key={active.name} className="fade-in">
                     {active.usedIn ? (
                       <>
                         <span className="text-text">{active.name}</span>: {active.usedIn}
@@ -63,9 +54,8 @@ export function Skills() {
                         <span className="text-text">{active.name}</span>: studied and practised
                       </>
                     )}
-                  </motion.p>
+                  </p>
                 )}
-              </AnimatePresence>
             </div>
           </div>
         ))}

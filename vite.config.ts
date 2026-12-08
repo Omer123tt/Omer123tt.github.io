@@ -25,8 +25,9 @@ function copyContentFolders(): Plugin {
   };
 }
 
-// base "./" keeps asset paths relative, so the build works on GitHub Pages and Vercel.
+// The site is served from the domain root (omer123tt.github.io), so absolute
+// paths work on every page, including /research/... and /cv/.
 export default defineConfig({
-  base: "./",
+  base: "/",
   plugins: [react(), tailwindcss(), copyContentFolders()],
 });

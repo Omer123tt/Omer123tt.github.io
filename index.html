@@ -3,52 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Omer Kamal · IoT Security Researcher</title>
-    <meta
-      name="description"
-      content="Omer Kamal builds lightweight intrusion detection for IoT networks. First-author Springer paper: 99.89% detection on UNSW Bot-IoT with 10 features. Open to a research Master's and cybersecurity roles."
-    />
     <meta name="author" content="Omer Kamal Mohammed Abdalrhman" />
     <meta name="theme-color" content="#0C1626" />
-    <link rel="canonical" href="https://omer123tt.github.io/" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-
-    <meta property="og:type" content="profile" />
-    <meta property="og:title" content="Omer Kamal · IoT Security Researcher" />
-    <meta
-      property="og:description"
-      content="Lightweight intrusion detection for IoT networks. Research, projects, certificates and contact."
-    />
-    <meta property="og:url" content="https://omer123tt.github.io/" />
-    <meta property="og:image" content="https://omer123tt.github.io/images/omer-studio.jpg" />
-    <meta name="twitter:card" content="summary" />
-
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Omer Kamal Mohammed Abdalrhman",
-        "jobTitle": "IoT Security Researcher",
-        "url": "https://omer123tt.github.io/",
-        "email": "mailto:omekmhd@gmail.com",
-        "alumniOf": "C.V. Raman Global University",
-        "sameAs": [
-          "https://www.linkedin.com/in/omer-kamal-mohammed-abdalrhman-773986204",
-          "https://github.com/Omer123tt"
-        ]
-      }
-    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--head-start-->
+    <title>Omer Kamal · IoT Security Researcher</title>
+    <!--head-end-->
     <script>
-      // Apply the saved theme before first paint to avoid a flash.
+      // Before first paint: apply the saved theme, and the reader the link was made for
+      // (?for=research or ?for=gulf, remembered for this visit).
       try {
+        var d = document.documentElement;
+        d.classList.add("js");
         var t = localStorage.getItem("theme");
         if (!t) t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        if (t === "light") document.documentElement.classList.add("light");
+        if (t === "light") d.classList.add("light");
+        var a = new URLSearchParams(location.search).get("for");
+        if (a === "research" || a === "gulf") sessionStorage.setItem("audience", a);
+        else a = sessionStorage.getItem("audience");
+        if (a === "research" || a === "gulf") d.setAttribute("data-audience", a);
       } catch (e) {}
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app-html--></div>
     <noscript>Omer Kamal, IoT Security Researcher. Email: omekmhd@gmail.com</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -71,7 +71,7 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="border-t border-line bg-surface">
+    <section id="contact" aria-labelledby="contact-title" className="lazy-section border-t border-line bg-surface">
       <div className="mx-auto grid max-w-[1240px] gap-14 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <h2 id="contact-title" className="display text-[clamp(2.6rem,6vw,4.75rem)] font-[680]">

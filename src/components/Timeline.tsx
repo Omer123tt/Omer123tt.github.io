@@ -1,9 +1,7 @@
-import { motion, useReducedMotion } from "framer-motion";
 import { timeline } from "../data/profile";
 import { Section } from "./Section";
 
 export function Timeline() {
-  const reduce = useReducedMotion();
   return (
     <Section
       id="experience"
@@ -12,13 +10,9 @@ export function Timeline() {
     >
       <ol className="relative border-l border-line md:ml-[11rem]">
         {timeline.map((t, i) => (
-          <motion.li
+          <li
             key={t.title}
-            initial={reduce ? false : { opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: reduce ? 0 : Math.min(i, 2) * 0.05 }}
-            className="relative pb-14 pl-7 last:pb-0 md:pl-10"
+            className="in-view relative pb-14 pl-7 last:pb-0 md:pl-10"
           >
             <span
               aria-hidden="true"
@@ -42,7 +36,7 @@ export function Timeline() {
                 ))}
               </ul>
             )}
-          </motion.li>
+          </li>
         ))}
       </ol>
     </Section>

@@ -1,0 +1,194 @@
+/* /research/iot-ids — the Springer paper. Text and numbers: content/paper-case-study.md */
+import { ExternalLink } from "lucide-react";
+import { paper, fmt } from "../../data/studies";
+import { publication } from "../../data/profile";
+import { bibtex, citation } from "../../publication";
+import { CopyButton } from "../../components/CopyButton";
+import {
+  ConsensusVoteDiagram,
+  DataTrapDiagram,
+  FunnelDiagram,
+  ModelDiagram,
+  PrepDiagram,
+  ProblemDiagram,
+  RebalanceDiagram,
+  RecallDiagram,
+  ResultsDiagram,
+  SwarmDiagram,
+} from "../../diagrams/PaperDiagrams";
+import { Bullets, Step, StudyBody, StudyHeader, StudyNext, type StepDef } from "./StudyLayout";
+
+const steps: StepDef[] = [
+  { id: "problem", title: "The problem" },
+  { id: "data", title: "The data and its trap" },
+  { id: "rebalance", title: "A realistic test" },
+  { id: "prep", title: "Preparing the data" },
+  { id: "funnel", title: "Picking the features" },
+  { id: "swarm", title: "How the swarms search" },
+  { id: "vote", title: "The consensus vote" },
+  { id: "model", title: "The model" },
+  { id: "results", title: "Results" },
+  { id: "limits", title: "Honest limits" },
+  { id: "publication", title: "Publication" },
+  { id: "next", title: "What I'd do differently" },
+  { id: "learned", title: "What I learned" },
+];
+const S = Object.fromEntries(steps.map((s, i) => [s.id, { step: s, n: i + 1 }]));
+const LR = paper.results[0];
+
+export function IotIds() {
+  return (
+    <article className="pt-16">
+      <StudyHeader
+        eyebrow="Case study · Springer LNNS · first author · 2026"
+        title={publication.title}
+        summary="A Logistic Regression detector that reads only 10 traffic features, picked by agreement between Random Forest, Ant Colony Optimization and Grey Wolf Optimizer, and classifies IoT traffic at 0.087 ms per 1,000 flows."
+        byline={<>With Raj Vikram, Mhamad Bakro and Hussein Dawod · IC2NS² 2026 · in press</>}
+        facts={[
+          { value: `${LR.accuracy}%`, label: "accuracy (1:100 test set)" },
+          { value: `${LR.macroF1}%`, label: "macro F1" },
+          { value: "10 of 35", label: "features kept" },
+          { value: `${LR.inferMs} ms`, label: "per 1,000 flows, CPU only" },
+          { value: `${LR.sizeMB.toFixed(2)} MB`, label: "model size" },
+        ]}
+      />
+
+      <StudyBody steps={steps}>
+        <Step {...S.problem} diagram={<ProblemDiagram />}>
+          <p>
+            Cameras, sensors and smart meters multiply the ways into a network, but most of them cannot run heavy security software. Many published
+            intrusion detectors rely on large feature sets and deep models that need a GPU.
+          </p>
+          <p>
+            The question I set out to answer: <span className="text-text">how few traffic features does a detector really need, and can a simple, explainable model still catch attacks?</span>
+          </p>
+        </Step>
+
+        <Step {...S.data} diagram={<DataTrapDiagram />}>
+          <p>
+            The dataset is UNSW IoT Botnet 2018 (Bot-IoT): about {paper.dataset.sizeGB} GB and {paper.dataset.flowsLabel} flow records. Its trap is that it is
+            almost all attacks. Normal traffic is rare: only {fmt(paper.benignInWindow)} benign flows in the window we used.
+          </p>
+          <p>
+            On the original 1:400 data, the model simply labels everything as an attack. Accuracy looks high, but ROC-AUC is 50%: it learned nothing useful.
+          </p>
+        </Step>
+
+        <Step {...S.rebalance} diagram={<RebalanceDiagram />}>
+          <p>
+            So we rebuilt a realistic 1:100 set, the way real networks look: mostly normal traffic. Benign flows were expanded to {fmt(paper.rebalance.benignTo)} with
+            bootstrap resampling plus a small Gaussian jitter on scaled features. Attacks were downsampled to {fmt(paper.rebalance.attacksTo)}, keeping their original
+            proportions. Total: {fmt(paper.rebalance.total)} flows, split 70 / 10 / 20 with the 1:100 ratio kept in every part.
+          </p>
+        </Step>
+
+        <Step {...S.prep} diagram={<PrepDiagram />}>
+          <p>
+            Incomplete, illogical and duplicated flows (invalid timestamps, negative durations) were removed, and outliers filtered with the IQR rule. The data
+            was processed in chunks so it fits in 12 GB of RAM on Colab. Categorical fields got ordinal rather than one-hot encoding, to keep the search space small
+            for the swarm algorithms, and four features were engineered.
+          </p>
+        </Step>
+
+        <Step {...S.funnel} diagram={<FunnelDiagram />}>
+          <p>
+            This is the core idea: three stages, each searching a smaller space than the last. Filter statistics cut 35 features to 13, embedded model rankings
+            cut 13 to 12, and a consensus between three selectors keeps 10.
+          </p>
+        </Step>
+
+        <Step {...S.swarm} diagram={<SwarmDiagram />}>
+          <p>
+            In ACO, ants build feature subsets, guided by pheromone left on good choices and by how useful each feature looks on its own. In GWO, candidate
+            solutions follow the three best "wolves" (alpha, beta, delta) toward a compact subset. PSO was tried too, but it was unstable on the ordinal-encoded
+            space.
+          </p>
+        </Step>
+
+        <Step {...S.vote} diagram={<ConsensusVoteDiagram />}>
+          <p>
+            Random Forest, ACO and GWO each propose features, and a feature is kept if at least two of the three choose it. No single selector is reliable on
+            its own; requiring two votes filters out features that only one method happened to like.
+          </p>
+        </Step>
+
+        <Step {...S.model} diagram={<ModelDiagram />}>
+          <p>
+            Logistic Regression with the SAGA solver and an L2 penalty, on the 10 features. It was compared on the same features with LightGBM and Random
+            Forest, on CPU only, to match edge constraints.
+          </p>
+        </Step>
+
+        <Step {...S.results} diagram={<ResultsDiagram />}>
+          <p>
+            On the 1:100 test set of {fmt(paper.rebalance.testFlows)} flows, Logistic Regression reached {LR.accuracy}% accuracy and {LR.macroF1}% macro F1. Its real
+            win is efficiency: {LR.sizeMB.toFixed(2)} MB and the fastest inference of the three.
+          </p>
+          <p>
+            The paper also reports a multi-class test (normal, DoS, DDoS, reconnaissance) on a balanced 7K subset with near-perfect separation, and an ablation
+            with 3, 5, 7 and 10 features: 7 and 10 give the same accuracy, and 10 trains fastest.
+          </p>
+        </Step>
+
+        <Step {...S.limits} diagram={<RecallDiagram />}>
+          <Bullets
+            items={[
+              "Bot-IoT has very little normal traffic and only three attack families, so the benign class had to be rebuilt with bootstrap resampling. That limits how far the results generalise.",
+              "One testbed only: no cross-device or cross-time validation yet.",
+              "Hyperparameters were set by hand, not by a systematic search.",
+              `Attack recall is ${LR.recall}%. Precision is perfect (no false alarms), but about one in four attacks in the test set was missed.`,
+            ]}
+          />
+        </Step>
+
+        <Step {...S.publication}>
+          <div className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
+            <p className="text-sm text-muted">
+              {publication.publisher} · {publication.series} · {publication.venue} · <span className="text-signal">{publication.doi ? "Published" : publication.status}</span>
+            </p>
+            <p className="mt-4 leading-relaxed">{citation()}</p>
+            {publication.abstract && (
+              <details className="mt-4 text-sm text-muted">
+                <summary className="cursor-pointer text-text">Abstract</summary>
+                <p className="mt-2 leading-relaxed">{publication.abstract}</p>
+              </details>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <CopyButton text={bibtex()} label="Copy BibTeX" done="BibTeX copied" />
+              <CopyButton text={citation()} label="Copy citation" done="Citation copied" />
+              {publication.doi && (
+                <a href={`https://doi.org/${publication.doi}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-signal px-4 py-2 text-sm font-medium text-signal-ink">
+                  Read on Springer <ExternalLink className="size-4" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            {!publication.doi && <p className="mt-4 text-sm text-muted">The Springer link will be added once the volume is published.</p>}
+            <p className="mt-2 text-sm text-muted">The original code was lost; a clean re-implementation is planned.</p>
+          </div>
+        </Step>
+
+        <Step {...S.next}>
+          <Bullets
+            items={[
+              "Split the original normal flows into train and test before bootstrapping, so no resampled copy of a test flow is seen in training.",
+              "Tune the decision threshold for attack recall, and report per-class recall next to accuracy.",
+              "Validate on a second dataset (for example CICIoT2023, used in my B.Tech project) and on traffic from a different time window.",
+            ]}
+          />
+        </Step>
+
+        <Step {...S.learned}>
+          <Bullets
+            items={[
+              "On imbalanced security data, accuracy alone can hide a useless model; ROC-AUC, macro F1 and per-class recall tell the real story.",
+              "A small, explainable model with the right features can match heavier models and fits on an edge device.",
+              "Peer review made the paper better: the multi-class test, the imbalance experiment, the latency table and the ablation were all added in response to reviewers.",
+            ]}
+          />
+        </Step>
+      </StudyBody>
+
+      <StudyNext to="/research/dl-ids/" label="Next: the deep learning extension" title="A Lightweight Deep Learning-Based Intrusion Detection System for IoT" direction="next" />
+    </article>
+  );
+}

@@ -10,7 +10,7 @@
   --line: #24385a;
   --text: #e8edf4;
   --muted: #93a3bb;
-  --faint: #5d7090;
+  --faint: #8194b0;
   --signal: #f0b43c;
   --signal-ink: #1a1204;
   --cell: #1d3152;
@@ -23,8 +23,8 @@
   --line: #d3dae5;
   --text: #0c1626;
   --muted: #4c5a72;
-  --faint: #7a879c;
-  --signal: #a86a00;
+  --faint: #637086;
+  --signal: #9a6100;
   --signal-ink: #ffffff;
   --cell: #dde3ec;
   color-scheme: light;
@@ -62,7 +62,6 @@ body {
   font-size: 1.0625rem;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
   transition: background-color 0.3s, color 0.3s;
 }
 ::selection {
@@ -94,6 +93,12 @@ body {
   letter-spacing: -0.015em;
   line-height: 1.2;
 }
+/* Sections below the first screen are laid out only when they come near the
+   viewport, which keeps the first load light on phones. */
+.lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1100px;
+}
 .measure {
   max-width: 64ch;
 }
@@ -117,4 +122,255 @@ body {
 .about-photo:hover,
 :root.light .about-photo {
   filter: none;
+}
+
+/* ---------- Tailored links (?for=research / ?for=gulf) ----------
+   The script in index.html sets data-audience before first paint, so the
+   right variant shows immediately, with no flash of the default text. */
+.aud-research,
+.aud-gulf {
+  display: none;
+}
+.aud-default {
+  display: contents;
+}
+:root[data-audience="research"] .aud-default,
+:root[data-audience="gulf"] .aud-default {
+  display: none;
+}
+:root[data-audience="research"] .aud-research,
+:root[data-audience="gulf"] .aud-gulf {
+  display: contents;
+}
+
+/* ---------- Motion (all of it switches off with reduced motion) ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+.ids-row-new {
+  animation: row-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .ids-row-new {
+    animation: none;
+  }
+}
+
+/* The last word of the headline is the one amber word on the page. */
+.headline-fit {
+  color: var(--signal);
+}
+
+/* A packet-trace divider: the site's one decorative motif. */
+.trace {
+  height: 1px;
+  background-image: linear-gradient(90deg, var(--line) 60%, transparent 0);
+  background-size: 10px 1px;
+}
+
+/* ---------- Printable CV ---------- */
+@page {
+  size: A4;
+  margin: 14mm 14mm 12mm;
+}
+@media print {
+  :root,
+  :root.light {
+    --bg: #fff;
+    --surface: #fff;
+    --raised: #eef1f5;
+    --line: #cfd6e0;
+    --text: #0c1626;
+    --muted: #3d4a60;
+    --faint: #5f6b80;
+    --signal: #8a5700;
+  }
+  /* The CV sheet is sized in rem: shrinking the root size fits it on one A4 page. */
+  html {
+    font-size: 12.8px;
+  }
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .cv-sheet {
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  a {
+    text-decoration: none;
+  }
+  .avoid-break {
+    break-inside: avoid;
+  }
+}
+
+/* ---------- CSS-only motion helpers (no animation library) ---------- */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.fade-in {
+  animation: fade-in 0.2s ease-out both;
+}
+.fade-up {
+  animation: fade-up 0.25s ease-out both;
+}
+
+/* Expand / collapse without measuring heights: animate the grid row from 0fr to 1fr. */
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.collapse > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Reading-progress bar driven by scrolling itself, where browsers support it. */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    transform: scaleX(0);
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Timeline entries rise in as they scroll into view (progressive enhancement). */
+@supports (animation-timeline: view()) {
+  .in-view {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .scroll-progress {
+    animation: none;
+    display: none;
+  }
+}
+
+/* ---------- Case-study diagrams ----------
+   Every diagram is drawn in its FINAL state by default. Only when scripts run
+   (html.js), motion is allowed, and the diagram has not been seen yet
+   ([data-on] missing) do the "before" states below apply; scrolling it into
+   view sets data-on and the marks transition to their final state, once. */
+.dg .a-fade,
+.dg .a-up,
+.dg .a-gx,
+.dg .a-gy,
+.dg .a-pop,
+.dg .a-draw,
+.dg .a-dim,
+.dg .a-move {
+  transition:
+    opacity 0.6s ease,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    stroke-dashoffset 1.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.dg .a-gx {
+  transform-origin: left center;
+  transform-box: fill-box;
+}
+.dg .a-gy {
+  transform-origin: center bottom;
+  transform-box: fill-box;
+}
+.dg .a-pop {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.dg .a-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .dg:not([data-on]) .a-fade {
+    opacity: 0;
+  }
+  .js .dg:not([data-on]) .a-up {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .js .dg:not([data-on]) .a-gx {
+    transform: scaleX(0);
+  }
+  .js .dg:not([data-on]) .a-gy {
+    transform: scaleY(0);
+  }
+  .js .dg:not([data-on]) .a-pop {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  .js .dg:not([data-on]) .a-draw {
+    stroke-dashoffset: 1;
+  }
+  .js .dg:not([data-on]) .a-dim {
+    opacity: 1;
+  }
+  .js .dg:not([data-on]) .a-move {
+    transform: translate(var(--fx, 0px), var(--fy, 0px));
+  }
+  /* The 1D-CNN kernel sweeps across the feature strip once. */
+  .dg[data-on] .kernel-sweep {
+    animation: kernel-sweep 1.8s steps(12, jump-none) 0.3s both;
+  }
+}
+@keyframes kernel-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--sweep, 0px));
+  }
+}
+.kernel-sweep {
+  transform: translateX(var(--sweep, 0px));
 }

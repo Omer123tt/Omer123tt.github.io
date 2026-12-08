@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, ExternalLink } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ExternalLink } from "lucide-react";
+import { Link } from "react-router";
 import { projects, type Project } from "../data/profile";
 import { GitHubIcon } from "./Brand";
 import { Section } from "./Section";
@@ -20,9 +20,9 @@ function Node({ children, strong }: { children: React.ReactNode; strong?: boolea
 }
 const Arrow = () => <div aria-hidden="true" className="mx-auto h-5 w-px bg-line" />;
 
-function ConsensusFigure() {
+export function ConsensusFigure() {
   return (
-    <div className="space-y-0" role="img" aria-label="Method: three selectors rank features, the agreed ten are kept, Logistic Regression detects attacks">
+    <div className="space-y-0" role="img" aria-label="Method: Random Forest, Ant Colony and Grey Wolf each propose traffic features; the 10 chosen by at least two of them are kept; Logistic Regression decides normal or attack: 99.89% accuracy, 93.45% macro F1">
       <Node>IoT network traffic features</Node>
       <Arrow />
       <div className="grid grid-cols-3 gap-2">
@@ -31,18 +31,18 @@ function ConsensusFigure() {
         <Node>Grey Wolf</Node>
       </div>
       <Arrow />
-      <Node>Consensus: 10 features all three agree on</Node>
+      <Node>Chosen by at least two → 10 features</Node>
       <Arrow />
       <Node>Logistic Regression</Node>
       <Arrow />
-      <Node strong>99.89% · 0.087 ms per sample</Node>
+      <Node strong>99.89% accuracy · 93.45% macro F1</Node>
     </div>
   );
 }
 
-function PipelineFigure() {
+export function PipelineFigure() {
   return (
-    <div role="img" aria-label="Pipeline: 39 features, three selector families combined by Borda voting to 15 features, 1D-CNN, 34 attack classes">
+    <div role="img" aria-label="Pipeline: 39 CICIoT2023 features; filter, embedded and swarm selectors vote by Borda count down to 15; a compact 1D-CNN classifies 34 classes: 90.72% accuracy, 41.44% macro F1">
       <Node>CICIoT2023 · 39 features</Node>
       <Arrow />
       <div className="grid grid-cols-3 gap-2">
@@ -55,7 +55,7 @@ function PipelineFigure() {
       <Arrow />
       <Node>Compact 1D-CNN</Node>
       <Arrow />
-      <Node strong>34 classes · 90.7% accuracy</Node>
+      <Node strong>34 classes · 90.72% accuracy · 41.44% macro F1</Node>
     </div>
   );
 }
@@ -63,14 +63,14 @@ function PipelineFigure() {
 const CODE = `from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 
-# Three selectors rank the traffic features independently
+# Three methods each propose traffic features
 rf_top  = top_k(RandomForestClassifier().fit(X, y).feature_importances_)
 aco_top = ant_colony_select(X, y)
 gwo_top = grey_wolf_select(X, y)
 
-# Keep only the features they agree on (10 on Bot-IoT)
+# Keep a feature if at least 2 of the 3 choose it (10 on Bot-IoT)
 keep = consensus(rf_top, aco_top, gwo_top)
-ids  = LogisticRegression(max_iter=1000).fit(X[keep], y)
+ids  = LogisticRegression(solver="saga", penalty="l2").fit(X[keep], y)
 print(ids.score(X_test[keep], y_test))  # 0.9989`;
 
 function Links({ p }: { p: Project }) {
@@ -93,7 +93,6 @@ function Links({ p }: { p: Project }) {
 
 function Featured({ p, index }: { p: Project; index: number }) {
   const [showCode, setShowCode] = useState(false);
-  const reduce = useReducedMotion();
   return (
     <article className="group grid gap-10 rounded-3xl border border-line bg-surface p-6 transition-colors hover:border-muted/60 sm:p-10 lg:grid-cols-12">
       <div className={`lg:col-span-7 ${index % 2 ? "lg:order-2 lg:col-start-6" : ""}`}>
@@ -102,8 +101,17 @@ function Featured({ p, index }: { p: Project; index: number }) {
         </p>
         <h3 className="h3 mt-3 text-[clamp(1.5rem,2.6vw,2.1rem)] text-balance">{p.title}</h3>
         <p className="measure mt-5 text-muted">{p.summary}</p>
-        {p.result && (
-          <p className="mt-6 border-l-2 border-signal pl-4 font-medium">{p.result}</p>
+        {p.stats ? (
+          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-l-2 border-signal pl-4" aria-label="Results">
+            {p.stats.map((s) => (
+              <div key={s.label} className="flex flex-col">
+                <dt className="order-2 text-sm text-muted">{s.label}</dt>
+                <dd className="font-display text-2xl font-semibold tracking-tight">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          p.result && <p className="mt-6 border-l-2 border-signal pl-4 font-medium">{p.result}</p>
         )}
         {p.details && (
           <ul className="mt-6 space-y-1.5 text-[0.95rem] text-muted">
@@ -120,6 +128,14 @@ function Featured({ p, index }: { p: Project; index: number }) {
           ))}
         </ul>
         <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          {p.slug && (
+            <Link
+              to={`/research/${p.slug}/`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-text px-5 py-2.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
+            >
+              Read the case study <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          )}
           <Links p={p} />
           {p.figure === "consensus" && (
             <button
@@ -134,22 +150,16 @@ function Featured({ p, index }: { p: Project; index: number }) {
             </button>
           )}
         </div>
-        <AnimatePresence initial={false}>
-          {showCode && (
-            <motion.div
-              id={`code-${p.id}`}
-              initial={reduce ? false : { height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              className="overflow-hidden"
-            >
+        {p.figure === "consensus" && (
+          <div id={`code-${p.id}`} className="collapse" data-open={showCode} inert={!showCode}>
+            <div>
               <pre className="mt-5 overflow-x-auto rounded-xl border border-line bg-bg p-5 font-mono text-[0.8rem] leading-relaxed text-muted">
                 <code>{CODE}</code>
               </pre>
               <p className="mt-2 text-xs text-faint">A simplified sketch, not the full experiment code.</p>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </div>
+        )}
       </div>
       <div className={`self-center lg:col-span-4 ${index % 2 ? "lg:order-1 lg:col-start-1" : "lg:col-start-9"}`}>
         {p.figure === "consensus" ? <ConsensusFigure /> : <PipelineFigure />}

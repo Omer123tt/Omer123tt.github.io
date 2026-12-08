@@ -1,66 +1,72 @@
-import { motion, useReducedMotion } from "framer-motion";
 import { Download, Mail } from "lucide-react";
-import { profile } from "../data/profile";
-import { ConsensusStrip } from "./ConsensusStrip";
+import { audiences, profile, type Audience } from "../data/profile";
+import { IdsDemo } from "./IdsDemo";
 import { GitHubIcon, LinkedInIcon } from "./Brand";
 
-export function Hero() {
-  const reduce = useReducedMotion();
-  const rise = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 18 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.7, delay, ease: [0.2, 0.7, 0.2, 1] as const },
-        };
+const kinds = Object.keys(audiences) as Audience[];
+const words = profile.headline.split(" ");
+const headLast = words.pop();
+const headStart = words.join(" ");
 
+/* Hero text animates with CSS (not JavaScript), so it shows before the page's
+   scripts load. Status line and main button change with the tailored link. */
+export function Hero() {
   return (
     <section id="top" className="relative overflow-hidden pt-16">
-      {/* Background: a faint grid of nodes, like a device map, fading out to the bottom-left */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_75%_20%,black,transparent_65%)]"
-        style={{
-          backgroundImage: "radial-gradient(var(--line) 1.2px, transparent 1.2px)",
-          backgroundSize: "28px 28px",
-        }}
+        className="pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_80%_30%,black,transparent_62%)]"
+        style={{ backgroundImage: "radial-gradient(var(--line) 1.2px, transparent 1.2px)", backgroundSize: "28px 28px" }}
       />
 
-      <div className="relative mx-auto grid max-w-[1240px] gap-12 px-5 pb-20 pt-14 sm:px-8 md:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-28">
+      <div className="relative mx-auto grid max-w-[1240px] grid-cols-1 items-center gap-12 px-5 pb-20 pt-12 sm:px-8 md:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-28">
         <div className="lg:col-span-7">
-          <motion.p {...rise(0)} className="mb-8 inline-flex items-center gap-2.5 text-sm text-muted">
-            <span className="relative flex size-2">
+          <p className="rise mb-8 inline-flex items-center gap-2.5 text-sm text-muted" style={{ animationDelay: "0ms" }}>
+            <span className="relative flex size-2" aria-hidden="true">
               <span className="absolute inline-flex size-full rounded-full bg-signal opacity-60 motion-safe:animate-ping" />
               <span className="relative inline-flex size-2 rounded-full bg-signal" />
             </span>
-            {profile.status}
-          </motion.p>
+            {kinds.map((k) => (
+              <span key={k} className={`aud-${k}`}>
+                {audiences[k].status}
+              </span>
+            ))}
+          </p>
 
           <h1>
-            <motion.span {...rise(0.08)} className="mb-5 flex items-center gap-3 font-display text-lg font-medium tracking-tight text-muted sm:text-2xl">
-              <img src={profile.photo.hero} alt="" width={44} height={44} className="size-11 rounded-full object-cover object-top sm:hidden" />
-              <span>{profile.name}, {profile.titleInline}</span>
-            </motion.span>
-            <motion.span
-              {...rise(0.18)}
-              className="display block text-[clamp(3.1rem,9vw,7.25rem)] font-[640] text-balance"
-            >
-              {profile.headline}
-            </motion.span>
+            <span className="rise mb-5 flex items-center gap-3 font-display text-lg font-medium tracking-tight text-muted sm:text-2xl" style={{ animationDelay: "60ms" }}>
+              <img
+                src={profile.photo.hero}
+                alt=""
+                width={48}
+                height={48}
+                fetchPriority="high"
+                className="size-11 rounded-full object-cover object-top ring-1 ring-line sm:size-12"
+              />
+              <span>
+                {profile.name}, {profile.titleInline}
+              </span>
+            </span>
+            <span className="display block text-[clamp(3rem,8.4vw,6.9rem)] font-[640] text-balance">
+              {headStart} <span className="headline-fit">{headLast}</span>
+            </span>
           </h1>
 
-          <motion.p {...rise(0.32)} className="measure mt-8 text-lg text-muted sm:text-xl sm:leading-relaxed">
+          <p className="rise measure mt-8 text-lg text-muted sm:text-xl sm:leading-relaxed" style={{ animationDelay: "160ms" }}>
             {profile.intro}
-          </motion.p>
+          </p>
 
-          <motion.div {...rise(0.44)} className="mt-10 flex flex-wrap items-center gap-3">
-            <a
-              href="#projects"
-              className="rounded-full bg-signal px-6 py-3 font-medium text-signal-ink transition-transform hover:-translate-y-0.5 active:translate-y-0"
-            >
-              Read the research
-            </a>
+          <div className="rise mt-10 flex flex-wrap items-center gap-3" style={{ animationDelay: "240ms" }}>
+            {kinds.map((k) => (
+              <span key={k} className={`aud-${k}`}>
+                <a
+                  href={audiences[k].cta.href}
+                  className="rounded-full bg-signal px-6 py-3 font-medium text-signal-ink transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  {audiences[k].cta.label}
+                </a>
+              </span>
+            ))}
             <a
               href={profile.cv}
               download
@@ -80,28 +86,11 @@ export function Hero() {
                 <Mail className="size-5" />
               </a>
             </div>
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div
-          {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 1, delay: 0.2 } })}
-          className="hidden sm:block lg:col-span-5 lg:pt-10"
-        >
-          <div className="relative w-full max-w-[15rem] lg:ml-auto lg:mr-3 lg:max-w-[19rem]">
-            <img
-              src={profile.photo.hero}
-              alt={`Portrait of ${profile.fullName}`}
-              width={520}
-              height={669}
-              fetchPriority="high"
-              className="relative z-10 aspect-[4/5] w-full rounded-2xl object-cover object-top"
-            />
-            <span aria-hidden="true" className="absolute -bottom-3 -right-3 size-full rounded-2xl border border-signal/40" />
-          </div>
-        </motion.div>
-
-        <div className="lg:col-span-12 lg:mt-6">
-          <ConsensusStrip />
+        <div className="rise lg:col-span-5" style={{ animationDelay: "320ms" }}>
+          <IdsDemo />
         </div>
       </div>
     </section>

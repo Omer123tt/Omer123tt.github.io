@@ -1,18 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Link, useLocation } from "react-router";
 import { nav, profile } from "../data/profile";
 import { useActiveSection } from "../hooks/useActiveSection";
 import type { Theme } from "../hooks/useTheme";
 
 const ids = nav.map((n) => n.id);
+const noIds: string[] = [];
 
-export function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
-  const active = useActiveSection(ids);
+type Props = { theme: Theme; onToggleTheme: () => void; onOpenPalette: () => void };
+
+export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
+  const { pathname } = useLocation();
+  const onHome = pathname === "/";
+  const activeSection = useActiveSection(onHome ? ids : noIds);
+  const active = onHome ? activeSection : "";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuBtn = useRef<HTMLButtonElement>(null);
-  const reduce = useReducedMotion();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -41,7 +46,7 @@ export function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () 
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+      className={`no-print fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
         scrolled || open ? "border-b border-line bg-bg/90 backdrop-blur-md" : "border-b border-transparent"
       }`}
     >
@@ -52,34 +57,45 @@ export function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () 
         Skip to content
       </a>
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-[1240px] items-center justify-between px-5 sm:px-8">
-        <a href="#top" className="font-display text-lg font-semibold tracking-tight" onClick={() => setOpen(false)}>
+        <Link to="/" className="font-display text-lg font-semibold tracking-tight" onClick={() => setOpen(false)}>
           {profile.name}
-        </a>
+        </Link>
 
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center gap-0.5 lg:flex">
           {nav.map((n) => (
             <li key={n.id}>
-              <a
-                href={`#${n.id}`}
+              <Link
+                to={`/#${n.id}`}
                 aria-current={active === n.id ? "true" : undefined}
                 className={`relative rounded-md px-3 py-2 text-[0.95rem] transition-colors hover:text-text ${
                   active === n.id ? "text-text" : "text-muted"
                 }`}
               >
                 {n.label}
-                {active === n.id && (
-                  <motion.span
-                    layoutId="nav-dot"
-                    className="absolute inset-x-3 -bottom-0.5 h-px bg-signal"
-                    transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
-                  />
-                )}
-              </a>
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-3 -bottom-0.5 h-px origin-left bg-signal transition-transform duration-300 ${
+                    active === n.id ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+              </Link>
             </li>
           ))}
         </ul>
 
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            aria-label="Search and jump (Ctrl+K)"
+            aria-keyshortcuts="Control+K Meta+K"
+            className="group inline-flex h-10 items-center gap-2 rounded-full px-3 text-muted transition-colors hover:bg-raised hover:text-text"
+          >
+            <Search className="size-[18px]" aria-hidden="true" />
+            <kbd className="hidden items-center gap-0.5 rounded-md border border-line px-1.5 py-0.5 font-mono text-[0.7rem] text-faint group-hover:text-muted xl:inline-flex">
+              Ctrl K
+            </kbd>
+          </button>
           <button
             type="button"
             onClick={onToggleTheme}
@@ -109,28 +125,23 @@ export function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () 
         </div>
       </nav>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      {open && (
+          <div
             id="mobile-menu"
-            initial={reduce ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
-            className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-bg px-5 pb-10 pt-6 lg:hidden"
+            className="fade-up h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-bg px-5 pb-10 pt-6 lg:hidden"
           >
             <ul className="space-y-1">
               {nav.map((n) => (
                 <li key={n.id}>
-                  <a
-                    href={`#${n.id}`}
+                  <Link
+                    to={`/#${n.id}`}
                     onClick={() => setOpen(false)}
                     className={`block py-3 font-display text-3xl font-semibold tracking-tight ${
                       active === n.id ? "text-signal" : "text-text"
                     }`}
                   >
                     {n.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -138,13 +149,15 @@ export function Nav({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () 
               <a className="link block py-1" href={`mailto:${profile.email}`}>
                 {profile.email}
               </a>
+              <Link className="link block py-1" to="/cv/" onClick={() => setOpen(false)}>
+                One-page CV
+              </Link>
               <a className="link block py-1" href={profile.cv} download>
-                Download CV
+                Download CV (PDF)
               </a>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
     </header>
   );
 }
