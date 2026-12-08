@@ -1,7 +1,7 @@
 /* /research/iot-ids — the Springer paper. Text and numbers: content/paper-case-study.md */
 import { ExternalLink } from "lucide-react";
 import { paper, fmt } from "../../data/studies";
-import { publication } from "../../data/profile";
+import { projects, publication } from "../../data/profile";
 import { bibtex, citation } from "../../publication";
 import { CopyButton } from "../../components/CopyButton";
 import {
@@ -16,6 +16,7 @@ import {
   ResultsDiagram,
   SwarmDiagram,
 } from "../../diagrams/PaperDiagrams";
+import { Workflow, type Stage } from "./Workflow";
 import { Bullets, Step, StudyBody, StudyHeader, StudyNext, type StepDef } from "./StudyLayout";
 
 const steps: StepDef[] = [
@@ -33,6 +34,15 @@ const steps: StepDef[] = [
   { id: "next", title: "What I'd do differently" },
   { id: "learned", title: "What I learned" },
 ];
+const flow: Stage[] = [
+  { title: "Bot-IoT dataset", short: "Bot-IoT", detail: "rebuilt at 1:100", to: "data", sections: ["data", "rebalance"] },
+  { title: "Preprocessing", detail: "ordinal encoding, z-score", to: "prep" },
+  { title: "Feature selection", short: "RF · ACO · GWO", lanes: ["Random Forest", "ACO", "GWO"], to: "funnel", sections: ["funnel", "swarm"], grow: 1.25 },
+  { title: "Consensus vote", short: "Vote: ≥2 of 3", detail: "kept by ≥2 of 3 · Top-10", to: "vote" },
+  { title: "Logistic Regression", detail: "SAGA-L2", to: "model" },
+  { title: "Normal / Attack", detail: "99.89% accuracy", to: "results", sections: ["results", "limits"], output: true },
+];
+const sectionIds = steps.map((s) => s.id);
 const S = Object.fromEntries(steps.map((s, i) => [s.id, { step: s, n: i + 1 }]));
 const LR = paper.results[0];
 
@@ -51,6 +61,7 @@ export function IotIds() {
           { value: `${LR.inferMs} ms`, label: "per 1,000 flows, CPU only" },
           { value: `${LR.sizeMB.toFixed(2)} MB`, label: "model size" },
         ]}
+        workflow={<Workflow stages={flow} sectionIds={sectionIds} label="Workflow of the paper" />}
       />
 
       <StudyBody steps={steps}>
@@ -163,7 +174,13 @@ export function IotIds() {
               )}
             </div>
             {!publication.doi && <p className="mt-4 text-sm text-muted">The Springer link will be added once the volume is published.</p>}
-            <p className="mt-2 text-sm text-muted">The original code was lost; a clean re-implementation is planned.</p>
+            <p className="mt-2 text-sm text-muted">
+              The original code was lost; a clean re-implementation is planned. The write-up and code status live in the{" "}
+              <a href={projects.find((p) => p.id === "paper")!.repo} target="_blank" rel="noreferrer" className="link">
+                research repository on GitHub
+              </a>
+              .
+            </p>
           </div>
         </Step>
 

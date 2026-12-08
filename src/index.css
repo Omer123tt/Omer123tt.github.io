@@ -374,3 +374,11 @@ body {
 .kernel-sweep {
   transform: translateX(var(--sweep, 0px));
 }
+
+/* Horizontal strips that scroll without showing a scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

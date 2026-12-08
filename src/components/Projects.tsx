@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { ArrowUpRight, ChevronDown, ExternalLink } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ExternalLink } from "lucide-react";
 import { Link } from "react-router";
 import { projects, type Project } from "../data/profile";
+import { dl, paper } from "../data/studies";
 import { GitHubIcon } from "./Brand";
 import { Section } from "./Section";
 
@@ -168,6 +169,85 @@ function Featured({ p, index }: { p: Project; index: number }) {
   );
 }
 
+
+/* ---------- Paper → B.Tech project: the two works side by side ---------- */
+const LR = paper.results[0];
+const CNN = dl.results.find((r) => r.short === "1D-CNN")!;
+const BRIDGE: { label: string; paper: string; dl: string; metric?: boolean }[] = [
+  { label: "Dataset", paper: "Bot-IoT (UNSW 2018)", dl: "CICIoT2023" },
+  { label: "Classes", paper: "2: normal or attack", dl: `${dl.classes}: benign + 33 attack types` },
+  { label: "Features kept", paper: "10 of 35", dl: `${dl.selection.final} of ${dl.features}` },
+  { label: "Selection", paper: "RF, ACO, GWO; kept by ≥2 of 3", dl: "5 methods; Borda vote" },
+  { label: "Model", paper: "Logistic Regression (SAGA-L2)", dl: "1D-CNN, compared with LR and MLP" },
+  { label: "Accuracy", paper: `${LR.accuracy}%`, dl: `${CNN.accuracy}%`, metric: true },
+  { label: "Macro F1", paper: `${LR.macroF1}%`, dl: `${CNN.macroF1}%`, metric: true },
+];
+const cols = "grid grid-cols-[minmax(0,1fr)_3.75rem_minmax(0,1fr)] sm:grid-cols-[8.5rem_minmax(0,1fr)_6.5rem_minmax(0,1fr)]";
+
+function Bridge() {
+  return (
+    <section aria-labelledby="bridge-title" className="rounded-3xl border border-line bg-surface p-5 sm:p-8">
+      <h3 id="bridge-title" className="font-mono text-xs text-muted">
+        How the two works connect
+      </h3>
+      <div className={`${cols} mt-4 items-stretch`}>
+        <span className="hidden sm:block" />
+        <Link to="/research/iot-ids/" className="group rounded-xl border border-line bg-bg p-3 transition-colors hover:border-muted sm:p-4">
+          <span className="block text-xs text-muted">
+            Springer paper
+            <span className="block sm:inline">
+              <span className="hidden sm:inline"> · </span>2026
+            </span>
+          </span>
+          <span className="mt-1 block text-[0.95rem] font-medium leading-snug sm:text-base">Logistic Regression on Bot-IoT</span>
+          <span className="link mt-2 inline-flex items-center gap-1 text-xs">
+            Case study <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </span>
+        </Link>
+        <div className="flex flex-col items-center justify-center px-1 text-center text-signal" aria-hidden="true">
+          <span className="text-xs leading-tight sm:font-mono">
+            extended
+            <br className="sm:hidden" /> to
+          </span>
+          <ArrowRight className="mt-1 size-5" />
+        </div>
+        <Link to="/research/dl-ids/" className="group rounded-xl border border-line bg-bg p-3 transition-colors hover:border-muted sm:p-4">
+          <span className="block text-xs text-muted">
+            B.Tech project
+            <span className="block sm:inline">
+              <span className="hidden sm:inline"> · </span>2026
+            </span>
+          </span>
+          <span className="mt-1 block text-[0.95rem] font-medium leading-snug sm:text-base">Deep learning on CICIoT2023</span>
+          <span className="link mt-2 inline-flex items-center gap-1 text-xs">
+            Case study <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </span>
+        </Link>
+      </div>
+      <p className="sr-only">The B.Tech project extends the Springer paper.</p>
+      <dl className="mt-4">
+        {BRIDGE.map((r) => (
+          <div key={r.label} className={`${cols} border-t border-line py-2.5 text-sm`}>
+            <dt className="col-span-3 mb-1 font-mono text-xs text-muted sm:col-span-1 sm:mb-0 sm:self-center">{r.label}</dt>
+            <dd className={`sm:px-4 ${r.metric ? "font-display text-lg font-semibold tracking-tight" : ""}`}>
+              <span className="sr-only">Paper: </span>
+              {r.paper}
+            </dd>
+            <span aria-hidden="true" />
+            <dd className={`sm:px-4 ${r.metric ? "font-display text-lg font-semibold tracking-tight" : ""}`}>
+              <span className="sr-only">B.Tech project: </span>
+              {r.dl}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 border-t border-line pt-3 text-sm text-muted">
+        Different datasets and class counts, so the numbers are not a contest. With 34 classes, macro F1 shows the hard part: many small attack types.
+      </p>
+    </section>
+  );
+}
+
 export function Projects() {
   const featured = projects.filter((p) => p.featured);
   const rest = projects.filter((p) => !p.featured);
@@ -181,6 +261,7 @@ export function Projects() {
         {featured.map((p, i) => (
           <Featured key={p.id} p={p} index={i} />
         ))}
+        <Bridge />
       </div>
 
       <h3 className="h3 mb-2 mt-20 text-2xl">Other projects</h3>

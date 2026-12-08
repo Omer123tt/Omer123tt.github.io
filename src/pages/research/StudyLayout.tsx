@@ -11,9 +11,11 @@ type HeaderProps = {
   summary: string;
   facts: { value: string; label: string }[];
   byline: ReactNode;
+  /** Drawn right under the key numbers. */
+  workflow?: ReactNode;
 };
 
-export function StudyHeader({ eyebrow, title, summary, facts, byline }: HeaderProps) {
+export function StudyHeader({ eyebrow, title, summary, facts, byline, workflow }: HeaderProps) {
   return (
     <header className="relative overflow-hidden border-b border-line">
       <div
@@ -39,6 +41,7 @@ export function StudyHeader({ eyebrow, title, summary, facts, byline }: HeaderPr
             </div>
           ))}
         </dl>
+        {workflow}
       </div>
     </header>
   );
@@ -75,7 +78,7 @@ export function StudyBody({ steps, children }: { steps: StepDef[]; children: Rea
 
 export function Step({ step, n, children, diagram }: { step: StepDef; n: number; children: ReactNode; diagram?: ReactNode }) {
   return (
-    <section id={step.id} aria-labelledby={`${step.id}-h`} className="scroll-mt-24">
+    <section id={step.id} aria-labelledby={`${step.id}-h`} className="scroll-mt-32">
       <p className="font-mono text-sm text-signal">{String(n).padStart(2, "0")}</p>
       <h2 id={`${step.id}-h`} className="h3 mt-2 text-[clamp(1.6rem,3vw,2.25rem)]">
         {step.title}

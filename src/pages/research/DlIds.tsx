@@ -11,6 +11,7 @@ import {
   SlopeDiagram,
   TwoStageDiagram,
 } from "../../diagrams/DlDiagrams";
+import { Workflow, type Stage } from "./Workflow";
 import { Bullets, Step, StudyBody, StudyHeader, StudyNext, type StepDef } from "./StudyLayout";
 
 const steps: StepDef[] = [
@@ -25,6 +26,19 @@ const steps: StepDef[] = [
   { id: "next", title: "What I'd do next" },
   { id: "learned", title: "What I learned" },
 ];
+const flow: Stage[] = [
+  { title: "CICIoT2023", detail: "39 features", to: "data" },
+  { title: "Two-stage rebalancing", short: "Rebalancing", detail: "200k cap, then 70:30", to: "rebalance", grow: 1.15 },
+  { title: "Pre­processing", short: "Preprocessing", detail: "encode, normalise, split", to: "rebalance" },
+  { title: "Filter", detail: "MI + ANOVA", to: "selection" },
+  { title: "Embedded", detail: "RF + L1-LR", to: "selection" },
+  { title: "22 candidates", to: "selection" },
+  { title: "Swarm search", short: "PSO · ACO · GWO", lanes: ["PSO", "ACO", "GWO"], to: "selection" },
+  { title: "Borda vote", detail: "Top-15", to: "vote", sections: ["vote", "features"] },
+  { title: "Classifiers", short: "LR · MLP · 1D-CNN", lanes: ["LR", "MLP", "1D-CNN"], to: "model" },
+  { title: "34 classes", detail: "benign + 33 attacks", to: "results", sections: ["results", "honest"], output: true },
+];
+const sectionIds = steps.map((s) => s.id);
 const S = Object.fromEntries(steps.map((s, i) => [s.id, { step: s, n: i + 1 }]));
 const CNN = dl.results.find((r) => r.short === "1D-CNN")!;
 const title = projects.find((p) => p.id === "dl")!.title;
@@ -44,6 +58,7 @@ export function DlIds() {
           { value: "39 → 15", label: "features (61.5% smaller input)" },
           { value: "34", label: "classes: benign + 33 attack types" },
         ]}
+        workflow={<Workflow stages={flow} sectionIds={sectionIds} label="Workflow of the project" horizontalAt="xl" />}
       />
 
       <StudyBody steps={steps}>

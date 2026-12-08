@@ -526,13 +526,19 @@ function MetricPanel({ metric, title }: { metric: M; title: string }) {
     <div className="rounded-xl border border-line bg-bg p-4">
       <p className="font-medium">{title}</p>
       <p className="font-mono text-xs text-muted">% · same 0–100 scale</p>
-      <div className="mt-4 flex h-28 items-end gap-3 border-b border-line sm:h-40">
+      {/* pt-6 keeps headroom so a value label never runs past the top, even at 100%. */}
+      <div className="mt-4 flex h-32 gap-3 border-b border-line pt-6 sm:h-44">
         {dl.results.map((r, i) => {
           const cnn = r.short === "1D-CNN";
           return (
-            <div key={r.short} className="flex h-full flex-1 flex-col justify-end">
-              <span className={`mb-1 text-center font-mono text-xs ${cnn ? "text-signal" : "text-muted"}`}>{r[metric].toFixed(2)}</span>
-              <div className={`a-gy rounded-t-sm ${cnn ? "bg-signal" : "bg-muted/60"}`} style={{ ...d(200 + i * 150), height: `${r[metric]}%` }} />
+            <div key={r.short} className="relative flex-1">
+              <div className={`a-gy absolute inset-x-0 bottom-0 rounded-t-sm ${cnn ? "bg-signal" : "bg-muted/60"}`} style={{ ...d(200 + i * 150), height: `${r[metric]}%` }} />
+              <span
+                className={`a-fade absolute inset-x-0 text-center font-mono text-xs ${cnn ? "text-signal" : "text-muted"}`}
+                style={{ ...d(500 + i * 150), bottom: `calc(${r[metric]}% + 4px)` }}
+              >
+                {r[metric].toFixed(2)}
+              </span>
             </div>
           );
         })}

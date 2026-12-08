@@ -187,7 +187,8 @@ export const projects: Project[] = [
       "Accepted December 2025, presented January 2026",
     ],
     stack: ["Python", "scikit-learn", "Random Forest", "ACO", "GWO", "Logistic Regression"],
-    // Code: the original was lost; a clean re-implementation is planned. Add `repo` when it exists.
+    // The original code was lost; the folder holds the write-up and the code status.
+    repo: "https://github.com/Omer123tt/iot-ids-research/tree/main/paper-bot-iot",
     slug: "iot-ids",
     stats: [
       { value: "99.89%", label: "accuracy" },
@@ -207,6 +208,7 @@ export const projects: Project[] = [
     result: "90.72% accuracy, 89.42% weighted F1 and 41.44% macro F1 across 34 classes on CICIoT2023",
     details: ["With Abubakar Yusuf, supervised by Dr. Raj Vikram", "Final report March 2026"],
     stack: ["Python", "1D-CNN", "MLP", "PSO", "ACO", "GWO", "CICIoT2023"],
+    repo: "https://github.com/Omer123tt/iot-ids-research/tree/main/dl-ciciot2023",
     slug: "dl-ids",
     stats: [
       { value: "90.72%", label: "accuracy" },
@@ -237,6 +239,7 @@ export const projects: Project[] = [
     title: "Bank Management System",
     summary: "Account and transaction records managed in C with file handling.",
     stack: ["C", "File handling"],
+    repo: "https://github.com/Omer123tt/bank_management_system",
   },
   {
     id: "scheduler",
