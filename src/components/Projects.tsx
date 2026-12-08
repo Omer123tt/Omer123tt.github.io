@@ -1,0 +1,203 @@
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown, ExternalLink } from "lucide-react";
+import { projects, type Project } from "../data/profile";
+import { GitHubIcon } from "./Brand";
+import { Section } from "./Section";
+
+/* ---------- Figures drawn in code, so they follow the theme ---------- */
+
+function Node({ children, strong }: { children: React.ReactNode; strong?: boolean }) {
+  return (
+    <div
+      className={`rounded-lg border px-3 py-2 text-center text-sm leading-snug ${
+        strong ? "border-signal bg-signal text-signal-ink font-medium" : "border-line bg-bg"
+      }`}
+    >
+      {children}
+    </div>
+  );
+}
+const Arrow = () => <div aria-hidden="true" className="mx-auto h-5 w-px bg-line" />;
+
+function ConsensusFigure() {
+  return (
+    <div className="space-y-0" role="img" aria-label="Method: three selectors rank features, the agreed ten are kept, Logistic Regression detects attacks">
+      <Node>IoT network traffic features</Node>
+      <Arrow />
+      <div className="grid grid-cols-3 gap-2">
+        <Node>Random Forest</Node>
+        <Node>Ant Colony</Node>
+        <Node>Grey Wolf</Node>
+      </div>
+      <Arrow />
+      <Node>Consensus: 10 features all three agree on</Node>
+      <Arrow />
+      <Node>Logistic Regression</Node>
+      <Arrow />
+      <Node strong>99.89% · 0.087 ms per sample</Node>
+    </div>
+  );
+}
+
+function PipelineFigure() {
+  return (
+    <div role="img" aria-label="Pipeline: 39 features, three selector families combined by Borda voting to 15 features, 1D-CNN, 34 attack classes">
+      <Node>CICIoT2023 · 39 features</Node>
+      <Arrow />
+      <div className="grid grid-cols-3 gap-2">
+        <Node>Filter</Node>
+        <Node>Embedded</Node>
+        <Node>PSO · ACO · GWO</Node>
+      </div>
+      <Arrow />
+      <Node>Borda voting → 15 features</Node>
+      <Arrow />
+      <Node>Compact 1D-CNN</Node>
+      <Arrow />
+      <Node strong>34 classes · 90.7% accuracy</Node>
+    </div>
+  );
+}
+
+const CODE = `from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+
+# Three selectors rank the traffic features independently
+rf_top  = top_k(RandomForestClassifier().fit(X, y).feature_importances_)
+aco_top = ant_colony_select(X, y)
+gwo_top = grey_wolf_select(X, y)
+
+# Keep only the features they agree on (10 on Bot-IoT)
+keep = consensus(rf_top, aco_top, gwo_top)
+ids  = LogisticRegression(max_iter=1000).fit(X[keep], y)
+print(ids.score(X_test[keep], y_test))  # 0.9989`;
+
+function Links({ p }: { p: Project }) {
+  if (!p.repo && !p.live) return null;
+  return (
+    <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+      {p.repo && (
+        <a href={p.repo} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1.5">
+          <GitHubIcon className="size-4" /> Code on GitHub
+        </a>
+      )}
+      {p.live && (
+        <a href={p.live} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1.5">
+          <ExternalLink className="size-4" aria-hidden="true" /> Live project
+        </a>
+      )}
+    </div>
+  );
+}
+
+function Featured({ p, index }: { p: Project; index: number }) {
+  const [showCode, setShowCode] = useState(false);
+  const reduce = useReducedMotion();
+  return (
+    <article className="group grid gap-10 rounded-3xl border border-line bg-surface p-6 transition-colors hover:border-muted/60 sm:p-10 lg:grid-cols-12">
+      <div className={`lg:col-span-7 ${index % 2 ? "lg:order-2 lg:col-start-6" : ""}`}>
+        <p className="text-sm text-muted">
+          {p.kind} · {p.year}
+        </p>
+        <h3 className="h3 mt-3 text-[clamp(1.5rem,2.6vw,2.1rem)] text-balance">{p.title}</h3>
+        <p className="measure mt-5 text-muted">{p.summary}</p>
+        {p.result && (
+          <p className="mt-6 border-l-2 border-signal pl-4 font-medium">{p.result}</p>
+        )}
+        {p.details && (
+          <ul className="mt-6 space-y-1.5 text-[0.95rem] text-muted">
+            {p.details.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        )}
+        <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Technologies">
+          {p.stack.map((s) => (
+            <li key={s} className="rounded-md bg-raised px-2.5 py-1 text-sm text-muted">
+              {s}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Links p={p} />
+          {p.figure === "consensus" && (
+            <button
+              type="button"
+              aria-expanded={showCode}
+              aria-controls={`code-${p.id}`}
+              onClick={() => setShowCode((s) => !s)}
+              className="link inline-flex items-center gap-1 text-sm"
+            >
+              {showCode ? "Hide" : "Show"} the method in code
+              <ChevronDown className={`size-4 transition-transform ${showCode ? "rotate-180" : ""}`} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <AnimatePresence initial={false}>
+          {showCode && (
+            <motion.div
+              id={`code-${p.id}`}
+              initial={reduce ? false : { height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
+              className="overflow-hidden"
+            >
+              <pre className="mt-5 overflow-x-auto rounded-xl border border-line bg-bg p-5 font-mono text-[0.8rem] leading-relaxed text-muted">
+                <code>{CODE}</code>
+              </pre>
+              <p className="mt-2 text-xs text-faint">A simplified sketch, not the full experiment code.</p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <div className={`self-center lg:col-span-4 ${index % 2 ? "lg:order-1 lg:col-start-1" : "lg:col-start-9"}`}>
+        {p.figure === "consensus" ? <ConsensusFigure /> : <PipelineFigure />}
+      </div>
+    </article>
+  );
+}
+
+export function Projects() {
+  const featured = projects.filter((p) => p.featured);
+  const rest = projects.filter((p) => !p.featured);
+  return (
+    <Section
+      id="projects"
+      title="Research and projects"
+      lead="Two research projects on lightweight intrusion detection, then the software I built while learning."
+    >
+      <div className="space-y-6">
+        {featured.map((p, i) => (
+          <Featured key={p.id} p={p} index={i} />
+        ))}
+      </div>
+
+      <h3 className="h3 mb-2 mt-20 text-2xl">Other projects</h3>
+      <ul className="border-t border-line">
+        {rest.map((p) => (
+          <li
+            key={p.id}
+            className="group relative grid gap-2 border-b border-line py-6 transition-colors sm:grid-cols-12 sm:gap-6 sm:px-3 hover:bg-surface"
+          >
+            <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 origin-top scale-y-0 bg-signal transition-transform duration-300 group-hover:scale-y-100" />
+            <span className="text-sm text-faint sm:col-span-1 sm:pt-1">{p.year}</span>
+            <div className="sm:col-span-4">
+              <h4 className="h3 text-lg">{p.title}</h4>
+              <p className="text-sm text-muted">{p.kind}</p>
+            </div>
+            <p className="text-muted sm:col-span-5">{p.summary}</p>
+            <div className="flex flex-wrap content-start gap-1.5 sm:col-span-2 sm:justify-end">
+              {p.stack.map((s) => (
+                <span key={s} className="rounded-md bg-raised px-2 py-0.5 text-xs text-muted">
+                  {s}
+                </span>
+              ))}
+              <Links p={p} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
