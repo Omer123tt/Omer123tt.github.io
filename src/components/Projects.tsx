@@ -239,7 +239,7 @@ export function Projects() {
     <Section
       id="projects"
       title="Research and projects"
-      lead="Two research projects on lightweight intrusion detection, then the software I built while learning."
+      lead="Two research projects on lightweight intrusion detection, then software I worked on while learning, alone or in a team."
     >
       <div className="space-y-16">
         {featured.map((p) => (
