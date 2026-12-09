@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Download, Printer } from "lucide-react";
+import { Download, Mail, Printer } from "lucide-react";
 import { about, achievements, certificates, profile, projects, publication, skills, timeline } from "../data/profile";
 import { citation } from "../publication";
 import { QrCode } from "../components/QrCode";
@@ -21,7 +21,7 @@ const paper = {
 
 function H({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mb-2.5 mt-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-signal first:mt-0">
+    <h2 className="mb-2 mt-6 flex items-center gap-3 font-display text-base font-semibold tracking-tight text-text first:mt-0">
       {children}
       <span className="trace flex-1" aria-hidden="true" />
     </h2>
@@ -57,21 +57,24 @@ export function CvPage() {
           <a href={profile.cv} download className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium hover:border-text">
             <Download className="size-4" aria-hidden="true" /> Designed PDF
           </a>
+          <a href={`mailto:${profile.email}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium hover:border-text">
+            <Mail className="size-4" aria-hidden="true" /> Email me
+          </a>
         </div>
       </div>
 
       <div
         style={paper}
-        className="cv-sheet mx-auto max-w-[210mm] rounded-sm bg-bg px-6 py-8 text-[0.86rem] leading-[1.5] text-text shadow-[0_20px_60px_-20px_rgba(0,0,0,0.5)] sm:px-[14mm] sm:py-[13mm]"
+        className="cv-sheet mx-auto max-w-[210mm] rounded-sm border border-line bg-bg px-6 py-8 text-sm leading-[1.5] text-text sm:px-[14mm] sm:py-[13mm] print:border-0"
       >
         <header className="flex items-start justify-between gap-6 border-b border-line pb-5">
           <div>
-            <h1 className="font-display text-[1.9rem] font-semibold leading-none tracking-tight">{profile.fullName}</h1>
+            <h1 className="font-display text-3xl font-semibold leading-none tracking-tight">{profile.fullName}</h1>
             <p className="mt-2 font-medium">
-              {profile.title} · {profile.subtitle}
+              {profile.title}: {profile.subtitle}
             </p>
-            <p className="mt-2 text-[0.8rem] text-muted">
-              {profile.location} · <a href={`mailto:${profile.email}`}>{profile.email}</a> · <a href={profile.siteUrl} target="_blank" rel="noreferrer">
+            <p className="mt-2 text-xs text-muted">
+              {profile.location}, <a href={`mailto:${profile.email}`}>{profile.email}</a>, <a href={profile.siteUrl} target="_blank" rel="noreferrer">
                 {host}
                 <span className="sr-only"> (opens in new tab)</span>
               </a>
@@ -79,8 +82,8 @@ export function CvPage() {
               <a href={profile.socials.linkedin} target="_blank" rel="noreferrer">
                 {linkedinShort}
                 <span className="sr-only"> (opens in new tab)</span>
-              </a>{" "}
-              ·{" "}
+              </a>
+              ,{" "}
               <a href={profile.socials.github} target="_blank" rel="noreferrer">
                 github.com/Omer123tt
                 <span className="sr-only"> (opens in new tab)</span>
@@ -89,7 +92,6 @@ export function CvPage() {
           </div>
           <div className="hidden shrink-0 text-center sm:block">
             <QrCode value={profile.siteUrl} title={`QR code linking to ${host}`} className="size-[22mm] text-text" />
-            <p className="mt-1 text-xs text-faint">{host}</p>
           </div>
         </header>
 
@@ -102,9 +104,9 @@ export function CvPage() {
               <div key={t.title} className="avoid-break mb-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <h3 className="font-semibold">{t.title}</h3>
-                  <span className="text-[0.78rem] text-faint">{t.date}</span>
+                  <span className="text-xs text-faint">{t.date}</span>
                 </div>
-                <p className="text-[0.8rem] text-muted">{t.place}</p>
+                <p className="text-xs text-muted">{t.place}</p>
                 {t.points && (
                   <ul className="mt-1 list-disc space-y-0.5 pl-4 marker:text-faint">
                     {t.points.map((x) => (
@@ -122,7 +124,7 @@ export function CvPage() {
             {featured.map((p) => (
               <div key={p.id} className="avoid-break mb-2.5">
                 <h3 className="font-semibold">
-                  {p.title} <span className="font-normal text-faint">· {p.year}</span>
+                  {p.title} <span className="font-normal text-faint">({p.year})</span>
                 </h3>
                 <p className="text-muted">{p.result}</p>
               </div>
@@ -136,11 +138,11 @@ export function CvPage() {
               <div key={t.title} className="avoid-break">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <h3 className="font-semibold">{t.title}</h3>
-                  <span className="text-[0.78rem] text-faint">{t.date}</span>
+                  <span className="text-xs text-faint">{t.date}</span>
                 </div>
-                <p className="text-[0.8rem] text-muted">{t.place}</p>
+                <p className="text-xs text-muted">{t.place}</p>
                 <p className="mt-1">{t.text}</p>
-                {t.points && <p className="text-muted">{t.points.join(" · ")}</p>}
+                {t.points && <p className="text-muted">{t.points.join("; ")}</p>}
               </div>
             ))}
 
@@ -148,7 +150,7 @@ export function CvPage() {
             <ul className="list-disc space-y-0.5 pl-4 marker:text-faint">
               {achievements.map((a) => (
                 <li key={a.title}>
-                  {a.title} <span className="text-muted">· {a.text}</span>
+                  {a.title}: <span className="text-muted">{a.text}</span>
                 </li>
               ))}
             </ul>
@@ -157,7 +159,7 @@ export function CvPage() {
             <ul className="space-y-0.5">
               {vol.map((v) => (
                 <li key={v.title}>
-                  {v.title}, {v.place} <span className="text-faint">· {v.date}</span>
+                  {v.title}, {v.place} <span className="text-faint">({v.date})</span>
                 </li>
               ))}
             </ul>
@@ -167,16 +169,16 @@ export function CvPage() {
             <H>Skills</H>
             {skills.map((g) => (
               <div key={g.name} className="avoid-break mb-2.5">
-                <h3 className="text-[0.8rem] font-semibold">{g.name}</h3>
-                <p className="text-[0.8rem] text-muted">{g.items.map((i) => i.name).join(", ")}</p>
+                <h3 className="text-xs font-semibold">{g.name}</h3>
+                <p className="text-xs text-muted">{g.items.map((i) => i.name).join(", ")}</p>
               </div>
             ))}
 
             <H>Certificates</H>
-            <ul className="space-y-1 text-[0.8rem]">
+            <ul className="space-y-1 text-xs">
               {sec.map((c) => (
                 <li key={c.title}>
-                  {c.title} <span className="text-faint">· {c.issuer}, {c.date}</span>
+                  {c.title} <span className="text-faint">({c.issuer}, {c.date})</span>
                 </li>
               ))}
               <li className="text-muted">
@@ -185,7 +187,7 @@ export function CvPage() {
             </ul>
 
             <H>Languages</H>
-            <p className="text-[0.8rem]">{about.facts.find((f) => f.label === "Languages")?.value}</p>
+            <p className="text-xs">{about.facts.find((f) => f.label === "Languages")?.value}</p>
           </aside>
         </div>
       </div>

@@ -51,7 +51,7 @@ export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
   return (
     <header
       className={`no-print fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
-        scrolled || open ? "border-b border-line bg-bg/95 sm:bg-bg/90 sm:backdrop-blur-md" : "border-b border-transparent"
+        scrolled || open ? "border-b border-line bg-bg" : "border-b border-transparent"
       }`}
     >
       <a
@@ -76,7 +76,7 @@ export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
               <Link
                 to={`/#${n.id}`}
                 aria-current={active === n.id ? "true" : undefined}
-                className={`relative rounded-md px-3 py-2 text-[0.95rem] transition-colors hover:text-text ${
+                className={`relative rounded-md px-3 py-2 text-sm transition-colors hover:text-text ${
                   active === n.id ? "text-text" : "text-muted"
                 }`}
               >
@@ -113,13 +113,15 @@ export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
           >
             <ThemeIcon className="size-[18px]" />
           </button>
-          <a
-            href={profile.cv}
-            download
-            className="ml-2 hidden rounded-full border border-line px-4 py-2 text-sm font-medium transition-colors hover:border-signal hover:text-signal sm:inline-block"
-          >
-            Download CV
-          </a>
+          {!pathname.startsWith("/cv") && (
+            <a
+              href={profile.cv}
+              download
+              className="ml-2 hidden rounded-full border border-line px-4 py-2 text-sm font-medium transition-colors hover:border-text sm:inline-block"
+            >
+              Download CV
+            </a>
+          )}
           <button
             ref={menuBtn}
             type="button"
@@ -155,13 +157,13 @@ export function Nav({ theme, onToggleTheme, onOpenPalette }: Props) {
               ))}
             </ul>
             <div className="mt-8 border-t border-line pt-6 text-muted">
-              <a className="link block py-1" href={`mailto:${profile.email}`}>
+              <a className="link flex min-h-11 items-center" href={`mailto:${profile.email}`}>
                 {profile.email}
               </a>
-              <Link className="link block py-1" to="/cv/" onClick={() => setOpen(false)}>
+              <Link className="link flex min-h-11 items-center" to="/cv/" onClick={() => setOpen(false)}>
                 One-page CV
               </Link>
-              <a className="link block py-1" href={profile.cv} download>
+              <a className="link flex min-h-11 items-center" href={profile.cv} download>
                 Download CV (PDF)
               </a>
             </div>

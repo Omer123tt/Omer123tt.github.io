@@ -17,23 +17,49 @@ import {
   SwarmDiagram,
 } from "../../diagrams/PaperDiagrams";
 import { Workflow, type Stage } from "./Workflow";
-import { Bullets, Step, StudyBody, StudyHeader, StudyNext, type StepDef } from "./StudyLayout";
+import { Bullets, Part, Step, StudyBody, StudyContact, StudyHeader, StudyNext, type PartDef, type StepDef } from "./StudyLayout";
 
-const steps: StepDef[] = [
-  { id: "problem", title: "The problem" },
-  { id: "data", title: "The data and its trap" },
-  { id: "rebalance", title: "A realistic test" },
-  { id: "prep", title: "Preparing the data" },
-  { id: "funnel", title: "Picking the features" },
-  { id: "swarm", title: "How the swarms search" },
-  { id: "vote", title: "The consensus vote" },
-  { id: "model", title: "The model" },
-  { id: "results", title: "Results" },
-  { id: "limits", title: "Honest limits" },
-  { id: "publication", title: "Publication" },
-  { id: "next", title: "What I'd do differently" },
-  { id: "learned", title: "What I learned" },
+const parts: PartDef[] = [
+  {
+    id: "part-question",
+    title: "The question and the data",
+    steps: [
+      { id: "problem", title: "The problem" },
+      { id: "data", title: "The data and its trap" },
+      { id: "rebalance", title: "A realistic test" },
+    ],
+  },
+  {
+    id: "part-method",
+    title: "Method",
+    steps: [
+      { id: "prep", title: "Preparing the data" },
+      { id: "funnel", title: "Picking the features" },
+      { id: "swarm", title: "How the swarms search" },
+      { id: "vote", title: "The consensus vote" },
+      { id: "model", title: "The model" },
+    ],
+  },
+  {
+    id: "part-evidence",
+    title: "Evidence",
+    steps: [
+      { id: "results", title: "Results" },
+      { id: "limits", title: "Limits" },
+    ],
+  },
+  {
+    id: "part-after",
+    title: "Afterwards",
+    steps: [
+      { id: "publication", title: "Publication" },
+      { id: "next", title: "What I'd do differently" },
+      { id: "learned", title: "What I learned" },
+    ],
+  },
 ];
+const steps: StepDef[] = parts.flatMap((p) => p.steps);
+const P = Object.fromEntries(parts.map((p) => [p.id, p]));
 const flow: Stage[] = [
   { title: "Bot-IoT dataset", short: "Bot-IoT", detail: "rebuilt at 1:100", to: "data", sections: ["data", "rebalance"] },
   { title: "Preprocessing", detail: "ordinal encoding, z‑score", to: "prep" },
@@ -43,20 +69,25 @@ const flow: Stage[] = [
   { title: "Normal / Attack", detail: "99.89% accuracy", to: "results", sections: ["results", "limits"], output: true },
 ];
 const sectionIds = steps.map((s) => s.id);
-const S = Object.fromEntries(steps.map((s, i) => [s.id, { step: s, n: i + 1 }]));
+const S = Object.fromEntries(steps.map((s) => [s.id, { step: s }]));
 const LR = paper.results[0];
 
 export function IotIds() {
   return (
     <article className="pt-16">
       <StudyHeader
-        eyebrow="Case study · Springer LNNS · first author · 2026"
         title={publication.title}
         summary="A Logistic Regression detector that reads only 10 traffic features, picked by agreement between Random Forest, Ant Colony Optimization and Grey Wolf Optimizer, and classifies IoT traffic at 0.087 ms per 1,000 flows."
-        byline={<>With Raj Vikram, Mhamad Bakro and Hussein Dawod · IC2NS² 2026 · in press</>}
+        byline={
+          <>
+            <p>First-author paper, Springer Lecture Notes in Networks and Systems, IC2NS² 2026 (in press).</p>
+            <p>With Raj Vikram, Mhamad Bakro and Hussein Dawod.</p>
+          </>
+        }
         facts={[
           { value: `${LR.accuracy}%`, label: "accuracy (1:100 test set)" },
           { value: `${LR.macroF1}%`, label: "macro F1" },
+          { value: `${LR.recall}%`, label: "attack recall" },
           { value: "10 of 35", label: "features kept" },
           { value: `${LR.inferMs} ms`, label: "per 1,000 flows, CPU only" },
           { value: `${LR.sizeMB.toFixed(2)} MB`, label: "model size" },
@@ -64,7 +95,8 @@ export function IotIds() {
         workflow={<Workflow stages={flow} sectionIds={sectionIds} label="Workflow of the paper" />}
       />
 
-      <StudyBody steps={steps}>
+      <StudyBody parts={parts}>
+        <Part part={P["part-question"]}>
         <Step {...S.problem} diagram={<ProblemDiagram />}>
           <p>
             Cameras, sensors and smart meters multiply the ways into a network, but most of them cannot run heavy security software. Many published
@@ -98,6 +130,9 @@ export function IotIds() {
           </p>
         </Step>
 
+        </Part>
+
+        <Part part={P["part-method"]}>
         <Step {...S.prep} diagram={<PrepDiagram />}>
           <p>
             Incomplete, illogical and duplicated flows (invalid timestamps, negative durations) were removed, and outliers filtered with the IQR rule. The data
@@ -135,6 +170,9 @@ export function IotIds() {
           </p>
         </Step>
 
+        </Part>
+
+        <Part part={P["part-evidence"]} tone>
         <Step {...S.results} diagram={<ResultsDiagram />}>
           <p>
             On the 1:100 test set of {fmt(paper.rebalance.testFlows)} flows, Logistic Regression reached {LR.accuracy}% accuracy and {LR.macroF1}% macro F1. Its real
@@ -157,10 +195,14 @@ export function IotIds() {
           />
         </Step>
 
-        <Step {...S.publication}>
-          <div className="rounded-2xl border border-line bg-surface p-5 sm:p-7">
+        </Part>
+
+        <Part part={P["part-after"]}>
+        <Step {...S.publication} compact>
+          <div>
             <p className="text-sm text-muted">
-              {publication.publisher} · {publication.series} · {publication.venue} · <span className="text-signal">{publication.doi ? "Published" : publication.status}</span>
+              {publication.publisher}, {publication.series}, {publication.venue}.{" "}
+              <span className="font-medium text-text">{publication.doi ? "Published" : publication.status}</span>
             </p>
             <p className="mt-4 leading-relaxed">{citation()}</p>
             {publication.abstract && (
@@ -191,7 +233,8 @@ export function IotIds() {
           </div>
         </Step>
 
-        <Step {...S.next}>
+        <div className="grid gap-12 md:grid-cols-2">
+        <Step {...S.next} compact>
           <Bullets
             items={[
               "Split the original normal flows into train and test before bootstrapping, so no resampled copy of a test flow is seen in training.",
@@ -201,7 +244,7 @@ export function IotIds() {
           />
         </Step>
 
-        <Step {...S.learned}>
+        <Step {...S.learned} compact>
           <Bullets
             items={[
               "On imbalanced security data, accuracy alone can hide a useless model; ROC-AUC, macro F1 and per-class recall tell the real story.",
@@ -210,6 +253,10 @@ export function IotIds() {
             ]}
           />
         </Step>
+        </div>
+        </Part>
+
+        <StudyContact topic="the paper" />
       </StudyBody>
 
       <StudyNext to="/research/dl-ids/" label="Next: the deep learning extension" title="A Lightweight Deep Learning-Based Intrusion Detection System for IoT" direction="next" />

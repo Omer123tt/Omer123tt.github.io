@@ -46,6 +46,13 @@
   --font-display: "Bricolage Grotesque Variable", "Segoe UI", sans-serif;
   --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Type ramp: 12 / 14 / 17 / 20 / 24 / 32 / display. lg folds into xl. */
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.55;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.15;
 }
 
 html {
@@ -69,6 +76,24 @@ body {
 ::selection {
   background: var(--signal);
   color: var(--signal-ink);
+}
+html {
+  scrollbar-color: var(--line) var(--bg);
+  accent-color: var(--signal);
+  caret-color: var(--signal);
+}
+/* Even line endings: balanced headings, no one-word last lines in prose. */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
 }
 :focus-visible {
   outline: 2px solid var(--signal);
@@ -118,10 +143,8 @@ body {
 /* The About portrait has a white studio background. In the dark theme it is
    toned down so it doesn't glare; hovering brings back full colour. */
 .about-photo {
-  filter: grayscale(1) brightness(0.82) contrast(1.05);
-  transition: filter 0.5s;
+  filter: brightness(0.9);
 }
-.about-photo:hover,
 :root.light .about-photo {
   filter: none;
 }
@@ -146,15 +169,6 @@ body {
 }
 
 /* ---------- Motion (all of it switches off with reduced motion) ---------- */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-.rise {
-  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
 @keyframes row-in {
   from {
     opacity: 0;
@@ -165,15 +179,9 @@ body {
   animation: row-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .rise,
   .ids-row-new {
     animation: none;
   }
-}
-
-/* The last word of the headline is the one amber word on the page. */
-.headline-fit {
-  color: var(--signal);
 }
 
 /* A packet-trace divider: the site's one decorative motif. */
@@ -257,33 +265,6 @@ body {
   overflow: hidden;
 }
 
-/* Reading-progress bar driven by scrolling itself, where browsers support it. */
-.scroll-progress {
-  display: none;
-}
-@supports (animation-timeline: scroll()) {
-  .scroll-progress {
-    display: block;
-    transform: scaleX(0);
-    animation: progress linear both;
-    animation-timeline: scroll(root);
-  }
-}
-@keyframes progress {
-  to {
-    transform: scaleX(1);
-  }
-}
-
-/* Timeline entries rise in as they scroll into view (progressive enhancement). */
-@supports (animation-timeline: view()) {
-  .in-view {
-    animation: fade-up linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 40%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -291,10 +272,6 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .scroll-progress {
-    animation: none;
-    display: none;
   }
 }
 
@@ -304,61 +281,31 @@ body {
    ([data-on] missing) do the "before" states below apply; scrolling it into
    view sets data-on and the marks transition to their final state, once. */
 .dg .a-fade,
-.dg .a-up,
 .dg .a-gx,
-.dg .a-gy,
-.dg .a-pop,
-.dg .a-draw,
-.dg .a-dim,
-.dg .a-move {
+.dg .a-pop {
   transition:
     opacity 0.6s ease,
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-    stroke-dashoffset 1.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: var(--d, 0ms);
 }
 .dg .a-gx {
   transform-origin: left center;
   transform-box: fill-box;
 }
-.dg .a-gy {
-  transform-origin: center bottom;
-  transform-box: fill-box;
-}
 .dg .a-pop {
   transform-origin: center;
   transform-box: fill-box;
-}
-.dg .a-draw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
   .js .dg:not([data-on]) .a-fade {
     opacity: 0;
   }
-  .js .dg:not([data-on]) .a-up {
-    opacity: 0;
-    transform: translateY(12px);
-  }
   .js .dg:not([data-on]) .a-gx {
     transform: scaleX(0);
   }
-  .js .dg:not([data-on]) .a-gy {
-    transform: scaleY(0);
-  }
   .js .dg:not([data-on]) .a-pop {
     opacity: 0;
-    transform: scale(0.3);
-  }
-  .js .dg:not([data-on]) .a-draw {
-    stroke-dashoffset: 1;
-  }
-  .js .dg:not([data-on]) .a-dim {
-    opacity: 1;
-  }
-  .js .dg:not([data-on]) .a-move {
-    transform: translate(var(--fx, 0px), var(--fy, 0px));
+    transform: scale(0.4);
   }
   /* The 1D-CNN kernel sweeps across the feature strip once. */
   .dg[data-on] .kernel-sweep {
@@ -383,17 +330,6 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
-}
-
-/* Dot grid that fades out from one corner (--dots-at). A gradient in the page
-   colour covers the dots; a CSS mask did the same but took seconds to paint on phones. */
-.dot-field {
-  background-image:
-    radial-gradient(ellipse at var(--dots-at, 80% 30%), transparent, var(--bg) 62%),
-    radial-gradient(color-mix(in srgb, var(--line) 60%, transparent) 1.2px, transparent 1.2px);
-  background-size:
-    100% 100%,
-    28px 28px;
 }
 
 /* Case-study steps after the first: laid out only when near the viewport. The

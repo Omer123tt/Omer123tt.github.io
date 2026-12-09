@@ -36,11 +36,11 @@ type Props = {
 export function Diagram({ label, caption, children, className = "", interactive }: Props) {
   const { ref, seen } = useSeenOnce<HTMLElement>();
   return (
-    <figure ref={ref} data-on={seen || undefined} className={`dg rounded-2xl border border-line bg-surface p-4 sm:p-7 ${className}`}>
+    <figure ref={ref} data-on={seen || undefined} className={`dg border-t border-line pt-6 ${className}`}>
       <div role={interactive ? "group" : "img"} aria-label={label}>
         {children}
       </div>
-      {caption && <figcaption className="mt-5 border-t border-line pt-4 text-sm leading-relaxed text-muted">{caption}</figcaption>}
+      {caption && <figcaption className="mt-6 max-w-[68ch] text-sm leading-relaxed text-muted">{caption}</figcaption>}
     </figure>
   );
 }

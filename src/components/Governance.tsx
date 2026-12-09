@@ -7,7 +7,7 @@ export function Governance() {
   return (
     <Section
       id="governance"
-      title="From detecting attacks to managing risk"
+      title="GRC: from detecting attacks to managing risk"
       lead={
         <>
           Detection is one control inside a larger system. I'm studying GRC and ISO 27001 so I can connect the two: this is how my
@@ -16,8 +16,8 @@ export function Governance() {
         </>
       }
     >
-      <div className="overflow-hidden rounded-2xl border border-line">
-        <div className="hidden grid-cols-12 gap-6 border-b border-line bg-surface px-6 py-3 text-sm text-faint md:grid">
+      <div className="border-y border-line">
+        <div className="hidden grid-cols-12 gap-6 border-b border-line py-3 text-sm text-faint md:grid">
           <span className="col-span-5">What I've done</span>
           <span className="col-span-4">ISO/IEC 27001:2022 control</span>
           <span className="col-span-3">NIST CSF 2.0</span>
@@ -26,20 +26,20 @@ export function Governance() {
           {governance.map((g) => (
             <li
               key={g.work}
-              className="grid gap-3 border-b border-line px-5 py-6 last:border-b-0 sm:px-6 md:grid-cols-12 md:items-center md:gap-6"
+              className="grid gap-3 border-b border-line py-6 last:border-b-0 md:grid-cols-12 md:items-center md:gap-6"
             >
               <div className="md:col-span-5">
                 <p className="h3 text-lg">{g.work}</p>
                 <p className="mt-0.5 text-sm text-muted">{g.source}</p>
               </div>
               <div className="flex items-start gap-3 md:col-span-4">
-                <ArrowRight className="mt-1 size-4 shrink-0 text-signal md:hidden" aria-hidden="true" />
+                <ArrowRight className="mt-1 size-4 shrink-0 text-faint md:hidden" aria-hidden="true" />
                 <ul className="space-y-1">
                   {g.iso.map((c) => {
                     const [num, ...rest] = c.split(" ");
                     return (
                       <li key={c}>
-                        <span className="font-mono text-sm text-signal">A.{num}</span> <span>{rest.join(" ")}</span>
+                        <span className="font-mono text-sm text-text">A.{num}</span> <span>{rest.join(" ")}</span>
                       </li>
                     );
                   })}

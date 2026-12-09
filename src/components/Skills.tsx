@@ -10,11 +10,11 @@ export function Skills() {
     <Section
       id="skills"
       title="Skills and where I used them"
-      lead="No percentage bars. Select a skill to see the project, job or course where I used it."
+      lead="Select a skill to see the project, job or course where I used it."
     >
-      <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2">
+      <div className="grid gap-px border-y border-line bg-line md:grid-cols-2">
         {skills.map((g) => (
-          <div key={g.name} className="bg-bg p-6 sm:p-8">
+          <div key={g.name} className="bg-bg py-6 sm:py-8 md:odd:pr-8 md:even:pl-8">
             <div className="mb-5 flex items-baseline justify-between gap-4">
               <h3 className="h3 text-xl">{g.name}</h3>
               {g.note && <span className="text-sm text-faint">{g.note}</span>}
@@ -28,7 +28,7 @@ export function Skills() {
                       type="button"
                       aria-pressed={isOn}
                       onClick={() => setActive({ group: g.name, ...s })}
-                      className={`rounded-full border px-3.5 py-2.5 text-[0.95rem] transition-colors ${
+                      className={`rounded-full border px-3.5 py-2.5 text-sm transition-colors ${
                         isOn
                           ? "border-signal bg-signal text-signal-ink"
                           : "border-line text-text hover:border-muted"

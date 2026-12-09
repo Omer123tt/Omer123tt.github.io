@@ -18,7 +18,7 @@ const template = readFileSync(resolve(dist, "index.html"), "utf8");
    browser fetches them with the main script instead of after it. */
 const assets = readdirSync(resolve(dist, "assets"));
 const fontFile = (prefix) => assets.find((f) => f.startsWith(prefix) && f.endsWith(".woff2"));
-const fontPreloads = ["bricolage-grotesque-latin-wdth-normal-", "ibm-plex-sans-latin-400-normal-", "ibm-plex-sans-latin-500-normal-", "ibm-plex-sans-latin-600-normal-"]
+const fontPreloads = ["bricolage-grotesque-latin-wdth-normal-", "ibm-plex-sans-latin-400-normal-"]
   .map(fontFile)
   .filter(Boolean)
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`);
@@ -52,7 +52,7 @@ write(resolve(dist, "404.html"), await page("/404/", '\n    <meta name="robots" 
 write(
   resolve(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allPaths
-    .map((p) => `  <url><loc>${profile.siteUrl}${p}</loc></url>`)
+    .map((p) => `  <url><loc>${profile.siteUrl}${p}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`)
     .join("\n")}\n</urlset>\n`,
 );
 // The manifest was only needed above; do not publish it.

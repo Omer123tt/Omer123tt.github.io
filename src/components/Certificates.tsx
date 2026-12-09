@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { setPageInert } from "../lib/inert";
-import { Award, ChevronDown, ExternalLink, X } from "lucide-react";
-import { achievements, certificates, type Certificate } from "../data/profile";
+import { ChevronDown, ExternalLink, X } from "lucide-react";
+import { certificates, type Certificate } from "../data/profile";
 import { Section } from "./Section";
 
 const groups = ["Security", "Training"] as const;
@@ -60,14 +60,14 @@ function Lightbox({ cert, onClose }: { cert: Certificate; onClose: () => void })
   );
 }
 
-function Row({ c, onPreview }: { c: Certificate; onPreview: (c: Certificate) => void }) {
+function Row({ c, minor, onPreview }: { c: Certificate; minor: boolean; onPreview: (c: Certificate) => void }) {
   const [open, setOpen] = useState(false);
   const expandable = !!(c.note || c.credentialId || c.image || c.url);
   const panelId = `cert-${c.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const head = (
     <>
       <span className="min-w-0">
-        <span className="block font-medium">{c.title}</span>
+        <span className={minor ? "block text-sm" : "block font-medium"}>{c.title}</span>
         <span className="block text-sm text-muted">{c.issuer}</span>
       </span>
       <span className="flex shrink-0 items-center gap-3 text-sm text-faint">
@@ -84,12 +84,12 @@ function Row({ c, onPreview }: { c: Certificate; onPreview: (c: Certificate) => 
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((o) => !o)}
-          className="flex w-full items-start justify-between gap-6 py-4 text-left transition-colors hover:text-signal"
+          className={`flex w-full items-start justify-between gap-6 text-left ${minor ? "py-3" : "py-4"} transition-colors hover:text-muted`}
         >
           {head}
         </button>
       ) : (
-        <div className="flex items-start justify-between gap-6 py-4">{head}</div>
+        <div className={`flex items-start justify-between gap-6 ${minor ? "py-3" : "py-4"}`}>{head}</div>
       )}
       {expandable && (
         <div id={panelId} className="collapse" data-open={open} inert={!open}>
@@ -123,25 +123,18 @@ export function Certificates() {
   return (
     <Section
       id="certificates"
-      title="Certificates and achievements"
+      title="Certificates"
       lead="Certificates in security and cloud, plus international training in governance and development."
     >
-      <ul className="mb-16 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
-        {achievements.map((a) => (
-          <li key={a.title} className="bg-surface p-6 sm:p-7">
-            <Award className="mb-4 size-5 text-signal" aria-hidden="true" />
-            <h3 className="h3 text-lg">{a.title}</h3>
-            <p className="mt-1.5 text-sm text-muted">{a.text}</p>
-          </li>
-        ))}
-      </ul>
-
-      <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+      <div className="grid gap-12 lg:grid-cols-[3fr_2fr] lg:gap-16">
         {groups.map((g) => {
           const list = certificates.filter((c) => c.group === g);
+          const minor = g === "Training";
           return (
             <div key={g}>
-              <h3 className="h3 mb-3 flex items-baseline justify-between text-xl">
+              <h3
+                className={`h3 mb-3 flex items-baseline justify-between ${minor ? "text-base text-muted" : "text-xl"}`}
+              >
                 {labels[g]}
                 <span className="text-sm font-normal text-faint">
                   <span aria-hidden="true">{list.length}</span>
@@ -150,7 +143,7 @@ export function Certificates() {
               </h3>
               <ul className="border-t border-line">
                 {list.map((c) => (
-                  <Row key={c.title} c={c} onPreview={setPreview} />
+                  <Row key={c.title} c={c} minor={minor} onPreview={setPreview} />
                 ))}
               </ul>
             </div>

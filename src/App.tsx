@@ -4,7 +4,7 @@ import { useTheme } from "./hooks/useTheme";
 import { metaFor } from "./seo";
 import { Nav } from "./components/Nav";
 import { Footer } from "./components/Footer";
-import { BackToTop, ScrollProgress } from "./components/ScrollUI";
+import { BackToTop } from "./components/ScrollUI";
 
 // The palette is only downloaded the first time someone opens it.
 const CommandPalette = lazy(() => import("./components/CommandPalette"));
@@ -144,7 +144,6 @@ export default function App() {
   return (
     <>
       <RouteEffects />
-      {!isCv && <ScrollProgress />}
       <Nav theme={theme} onToggleTheme={toggle} onOpenPalette={openPalette} />
       <main id="main" tabIndex={-1} className="outline-none">
         <Routes>

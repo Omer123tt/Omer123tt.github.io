@@ -99,11 +99,11 @@ export function IdsDemo() {
   return (
     <figure
       ref={box}
-      className="relative overflow-hidden rounded-2xl border border-line bg-surface font-mono text-[0.8rem] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.6)]"
+      className="relative overflow-hidden rounded-2xl border border-line bg-surface text-xs"
       aria-labelledby="ids-cap"
     >
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <p className="flex items-center gap-2 text-text">
+        <p className="flex items-center gap-2 font-mono text-text">
           <span className="relative flex size-2" aria-hidden="true">
             {playing && visible && <span className="absolute inline-flex size-full rounded-full bg-signal opacity-60 motion-safe:animate-ping" />}
             <span className={`relative inline-flex size-2 rounded-full ${playing ? "bg-signal" : "bg-faint"}`} />
@@ -113,7 +113,7 @@ export function IdsDemo() {
         <button
           type="button"
           onClick={toggle}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 py-1 text-muted sm:min-h-0 transition-colors hover:border-signal hover:text-text"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line px-3 py-1 text-muted transition-colors hover:border-text hover:text-text sm:min-h-0"
         >
           {playing ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}
           {playing ? "Pause" : "Play"}
@@ -121,12 +121,12 @@ export function IdsDemo() {
       </div>
 
       <figcaption id="ids-cap" className="border-b border-line px-4 py-2.5 text-xs leading-relaxed text-faint">
-        <span className="rounded bg-raised px-1.5 py-0.5 text-muted">SIMULATION</span> Synthetic IoT flows and a toy rule, not the
+        <span className="rounded-full border border-line px-2 py-px text-muted">Simulation</span> Synthetic IoT flows and a toy rule, not the
         trained model. Each flow is judged on 10 features only{demo.featuresAreReal ? "." : " (names illustrative)."}
       </figcaption>
 
       {/* The stream is decorative for screen readers; the summary below states what it shows. */}
-      <ol aria-hidden="true" className="relative h-[calc(5*2.6rem+0.75rem)] overflow-hidden px-2 py-1.5 sm:h-[calc(7*2.6rem+0.75rem)]">
+      <ol aria-hidden="true" className="relative h-[calc(4*2.6rem+0.75rem)] overflow-hidden px-2 py-1.5 font-mono sm:h-[calc(7*2.6rem+0.75rem)]">
         {flows.map((f, i) => {
           const attack = f.verdict !== "normal";
           return (
@@ -134,7 +134,7 @@ export function IdsDemo() {
               key={f.id}
               className={`ids-row flex h-[2.6rem] items-center gap-2 rounded-lg sm:gap-3 px-2 ${i === 0 && !reduce ? "ids-row-new" : ""} ${
                 attack ? "bg-signal/[0.07]" : ""
-              } ${i >= 5 ? "max-sm:hidden" : ""}`}
+              } ${i >= 4 ? "max-sm:hidden" : ""}`}
             >
               {/* The id column gives way in the narrow two-column hero (lg), where names need the room. */}
               <span className="hidden w-[3.2rem] text-faint sm:block lg:hidden xl:block">#{f.id}</span>
@@ -163,31 +163,31 @@ export function IdsDemo() {
         })}
       </ol>
 
-      <dl className="grid grid-cols-3 border-t border-line text-xs">
+      <dl className="grid grid-cols-3 border-t border-line">
         <div className="border-r border-line px-4 py-3">
           <dt className="text-faint">flows</dt>
-          <dd className="mt-0.5 text-base text-text tabular-nums">{stats.seen}</dd>
+          <dd className="mt-0.5 font-mono text-sm text-text tabular-nums">{stats.seen}</dd>
         </div>
         <div className="border-r border-line px-4 py-3">
           <dt className="text-faint">flagged</dt>
-          <dd className="mt-0.5 text-base text-signal tabular-nums">{stats.flagged}</dd>
+          <dd className="mt-0.5 font-mono text-sm text-signal tabular-nums">{stats.flagged}</dd>
         </div>
         <div className="px-4 py-3">
           <dt className="text-faint">features</dt>
-          <dd className="mt-0.5 text-base text-text">10</dd>
+          <dd className="mt-0.5 font-mono text-sm text-text">10</dd>
         </div>
       </dl>
 
       <details className="group border-t border-line px-4 py-2.5 text-xs text-faint">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center py-1 text-muted hover:text-text sm:min-h-0">
-          <span aria-hidden="true" className="group-open:hidden">+ </span>
-          <span aria-hidden="true" className="hidden group-open:inline">− </span>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 py-1 text-muted hover:text-text sm:min-h-0">
+          <span aria-hidden="true" className="group-open:hidden">+</span>
+          <span aria-hidden="true" className="hidden group-open:inline">−</span>
           Which 10 features? {demo.featuresAreReal ? "" : "(illustrative)"}
         </summary>
-        <ol className="mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-5">
-          {demo.features.map((name, i) => (
+        <ol className="mt-2 grid grid-cols-2 gap-x-4 gap-y-0.5 font-mono sm:grid-cols-5">
+          {demo.features.map((name) => (
             <li key={name}>
-              <span className="text-faint">{i + 1}.</span> <span className="text-muted">{name}</span>
+              <span className="text-muted">{name}</span>
             </li>
           ))}
         </ol>

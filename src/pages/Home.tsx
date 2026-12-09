@@ -8,7 +8,6 @@ import { Projects } from "../components/Projects";
 import { Governance } from "../components/Governance";
 import { Timeline } from "../components/Timeline";
 import { Certificates } from "../components/Certificates";
-import { Services } from "../components/Services";
 import { Contact } from "../components/Contact";
 
 const sections: Record<string, () => ReactNode> = {
@@ -18,7 +17,6 @@ const sections: Record<string, () => ReactNode> = {
   governance: () => <Governance />,
   experience: () => <Timeline />,
   certificates: () => <Certificates />,
-  services: () => <Services />,
 };
 
 export function Home() {

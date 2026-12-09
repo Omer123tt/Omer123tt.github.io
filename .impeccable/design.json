@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: Omer Kamal — IoT security research portfolio",
+  "extensions": {
+    "colorMeta": {
+      "signal-amber": { "role": "primary", "displayName": "Signal Amber", "canonical": "#f0b43c" },
+      "light-signal": { "role": "primary", "displayName": "Burnt Signal (light theme)", "canonical": "#8a5700" },
+      "navy-night": { "role": "neutral", "displayName": "Navy Night", "canonical": "#0c1626" },
+      "navy-surface": { "role": "neutral", "displayName": "Navy Surface", "canonical": "#122036" },
+      "navy-rule": { "role": "neutral", "displayName": "Navy Rule", "canonical": "#24385a" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home headline; smaller step for case-study titles." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles." },
+      "label": { "displayName": "Data label", "purpose": "Values, code, feature names. Never decoration." }
+    },
+    "shadows": [
+      { "name": "float", "value": "0 40px 120px -30px rgba(0,0,0,0.7)", "purpose": "Command palette and dialogs only." }
+    ],
+    "motion": [
+      { "name": "rise", "value": "0.7s cubic-bezier(0.2, 0.7, 0.2, 1)", "purpose": "Entrance; off under reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single primary action in a view.",
+      "html": "<button class=\"ds-btn-primary\">Email me</button>",
+      "css": ".ds-btn-primary { background: var(--signal, #f0b43c); color: var(--signal-ink, #1a1204); min-height: 44px; padding: 12px 28px; border: 0; border-radius: 9999px; font: 500 1rem 'IBM Plex Sans', system-ui, sans-serif; transition: transform .2s; } .ds-btn-primary:hover { transform: translateY(-2px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--signal, #f0b43c); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting actions such as Download CV.",
+      "html": "<button class=\"ds-btn-secondary\">Download CV</button>",
+      "css": ".ds-btn-secondary { background: transparent; color: var(--text, #e8edf4); min-height: 44px; padding: 12px 24px; border: 1px solid var(--line, #24385a); border-radius: 9999px; font: 500 1rem 'IBM Plex Sans', system-ui, sans-serif; } .ds-btn-secondary:hover { border-color: var(--text, #e8edf4); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--signal, #f0b43c); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Contact form field.",
+      "html": "<label class=\"ds-field\"><span>Your email (required)</span><input type=\"email\"></label>",
+      "css": ".ds-field { display: grid; gap: 8px; font: 400 .875rem 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted, #93a3bb); } .ds-field input { background: var(--bg, #0c1626); color: var(--text, #e8edf4); border: 1px solid var(--field, #64789a); border-radius: 12px; padding: 12px 16px; font-size: 1rem; } .ds-field input:focus { outline: none; border-color: var(--signal, #f0b43c); }"
+    },
+    {
+      "name": "Workflow Chip",
+      "kind": "chip",
+      "description": "Workflow stage marker; amber when active.",
+      "html": "<span class=\"ds-chip\">Filter</span> <span class=\"ds-chip ds-chip-on\">Vote: ≥2 of 3</span>",
+      "css": ".ds-chip { display: inline-block; padding: 4px 10px; border: 1px solid var(--line, #24385a); border-radius: 9999px; font: 400 .75rem 'IBM Plex Sans', system-ui, sans-serif; color: var(--muted, #93a3bb); } .ds-chip-on { border-color: var(--signal, #f0b43c); color: var(--signal, #f0b43c); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lab Notebook",
+    "overview": "The site reads like a careful researcher's notebook: the method is on the page, every number sits next to the condition it was measured under, and the limits are written down beside the results. Surfaces are flat and ruled; amber is the single accent and it means state.",
+    "keyCharacteristics": [
+      "Navy field, one amber accent with meaning, both themes at WCAG AA.",
+      "Condensed display grotesque over a technical sans; mono only for data.",
+      "Flat and ruled: hairlines and tonal layers before cards and shadows.",
+      "Diagrams are working figures: real data, labelled, keyboard-reachable.",
+      "Motion is rare and functional; all of it stops under reduced motion."
+    ],
+    "rules": [
+      { "name": "The Signal Means Something Rule", "body": "Amber marks state or the single primary action: selected, kept, flagged, focused, \"do this\". It never decorates a word or a background for emphasis alone.", "section": "colors" },
+      { "name": "The Two-Theme Rule", "body": "Every colour pairing is checked in both themes. A new colour token needs a light and a dark value or it does not ship.", "section": "colors" },
+      { "name": "The Mono Is Data Rule", "body": "IBM Plex Mono is for values, code, feature names and measurements. Never for decoration, eyebrows or headings.", "section": "typography" },
+      { "name": "The Flat-And-Ruled Rule", "body": "If it does not float above the page, it gets no shadow. Separate with a hairline rule or a tonal step before reaching for a bordered card.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep amber to state and the single primary action (The Signal Means Something Rule).",
+      "Do separate content with hairline rules and tonal steps before adding a card.",
+      "Do use Plex Mono only for data, code and measurements.",
+      "Do check every colour pair at AA in both themes.",
+      "Do keep body text at 64ch and tap targets at 44px."
+    ],
+    "donts": [
+      "Don't add shadows to anything that does not float above the page.",
+      "Don't use mono, uppercase tracking or numbered markers as decoration.",
+      "Don't add gradients, glows or glass effects; the dashed \"packet trace\" is the only decorative motif.",
+      "Don't animate on scroll for its own sake; reduced motion must stop all movement."
+    ]
+  }
+}

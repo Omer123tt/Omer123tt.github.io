@@ -3,7 +3,7 @@ import { Section } from "./Section";
 
 export function About() {
   return (
-    <Section id="about" title="The researcher who makes security fit small devices">
+    <Section id="about" title="About">
       <div className="grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
@@ -22,18 +22,11 @@ export function About() {
         </div>
 
         <div className="lg:col-span-7 lg:col-start-6">
-          <div className="measure space-y-5 text-[1.075rem]">
+          <div className="measure space-y-5">
             {about.paragraphs.map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
             ))}
           </div>
-
-          <blockquote className="mt-12 border-l-2 border-signal pl-6">
-            <p className="font-display text-[clamp(1.6rem,3vw,2.3rem)] font-semibold leading-tight tracking-tight">
-              {about.philosophy}
-            </p>
-            <footer className="mt-2 text-sm text-muted">The idea behind all of my work</footer>
-          </blockquote>
 
           <dl className="mt-12 grid gap-x-10 border-t border-line sm:grid-cols-2">
             {about.facts.map((f) => (

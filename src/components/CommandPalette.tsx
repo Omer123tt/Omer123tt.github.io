@@ -335,12 +335,12 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
             spellCheck={false}
             className={`h-14 w-full bg-transparent text-text placeholder:text-faint focus:outline-none ${term ? "font-mono text-sm" : ""}`}
           />
-          <kbd className="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[0.7rem] text-faint">Esc</kbd>
+          <kbd className="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-xs text-faint">Esc</kbd>
         </div>
 
         <div ref={listRef} tabIndex={-1} className="max-h-[min(26rem,60vh)] overflow-y-auto">
           {term ? (
-            <div className="space-y-0.5 p-4 font-mono text-[0.8rem] leading-relaxed" aria-live="polite">
+            <div className="space-y-0.5 p-4 font-mono text-xs leading-relaxed" aria-live="polite">
               {lines.map((l, i) => (
                 <p key={i} className={`whitespace-pre-wrap break-words ${l.kind === "in" ? "mt-2 text-text" : l.kind === "err" ? "text-signal" : "text-muted"}`}>
                   {l.kind === "in" && <span className="text-signal">{PROMPT} </span>}
@@ -352,7 +352,7 @@ export default function CommandPalette({ open, onClose, onToggleTheme }: { open:
             <div id="palette-list" role="listbox" aria-label="Results" className="p-2">
               {groupsOf(results).map((g) => (
                 <div key={g.name} role="group" aria-labelledby={`pg-${g.name.replace(/\W+/g, "-")}`}>
-                  <p id={`pg-${g.name.replace(/\W+/g, "-")}`} aria-hidden="true" className="px-3 pb-1 pt-3 text-xs font-medium uppercase tracking-wider text-faint">
+                  <p id={`pg-${g.name.replace(/\W+/g, "-")}`} aria-hidden="true" className="px-3 pb-1 pt-3 text-xs font-medium text-faint">
                     {g.name}
                   </p>
               {g.items.map(([r, i]) => {

@@ -1,10 +1,10 @@
 /* The whole method on one line, under the key numbers of a case study.
    Each stage links to its section; the stage of the section being read is lit,
    both here and in a slim strip that stays under the nav once this has scrolled away. */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useActiveSection } from "../../hooks/useActiveSection";
-import { useSeenOnce, d } from "../../diagrams/Diagram";
+
 
 export type Stage = {
   title: string;
@@ -26,6 +26,8 @@ export type Stage = {
 /* Tailwind needs whole class names, so each breakpoint has its own set. */
 const AT = {
   lg: {
+    boxes: "hidden lg:flex",
+    chips: "lg:hidden",
     ol: "lg:max-w-none lg:flex-row lg:items-stretch",
     li: "lg:flex-1 lg:flex-row",
     link: "lg:flex-col lg:flex-nowrap lg:items-start lg:gap-x-0",
@@ -35,6 +37,8 @@ const AT = {
     arrow: "lg:rotate-0",
   },
   xl: {
+    boxes: "hidden xl:flex",
+    chips: "xl:hidden",
     ol: "xl:max-w-none xl:flex-row xl:items-stretch",
     li: "xl:flex-1 xl:flex-row",
     link: "xl:flex-col xl:flex-nowrap xl:items-start xl:gap-x-0",
@@ -57,19 +61,32 @@ type Props = {
 
 export function Workflow({ stages, sectionIds, label, horizontalAt = "lg" }: Props) {
   const active = useActiveSection(sectionIds);
-  const { ref, seen } = useSeenOnce<HTMLElement>();
-  const number = useMemo(() => Object.fromEntries(sectionIds.map((id, i) => [id, String(i + 1).padStart(2, "0")])), [sectionIds]);
+  const ref = useRef<HTMLElement>(null);
   const at = AT[horizontalAt];
 
-  // The strip shows once the full workflow has scrolled up under the nav.
+  // The strip shows once the full workflow has scrolled up under the 64px nav.
+  // Checked on every scroll frame (not only on crossings), so an instant jump
+  // back to the top hides it too.
   const [past, setPast] = useState(false);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setPast(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-64px 0px 0px 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const el = ref.current;
+      if (el) setPast(el.getBoundingClientRect().bottom <= 64);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   return (
     <>
@@ -80,13 +97,15 @@ export function Workflow({ stages, sectionIds, label, horizontalAt = "lg" }: Pro
       >
         Skip to the first section
       </Link>
-      <nav ref={ref} data-on={seen || undefined} aria-label={label} className="dg mt-10">
-        <p className="mb-3 font-mono text-xs text-muted">The workflow · select a stage to jump to it</p>
-        <ol className={`flex max-w-xl flex-col ${at.ol}`}>
+      <nav ref={ref} aria-label={label} className="mt-10">
+        <p className="mb-3 text-sm text-muted">The method, stage by stage. Select a stage to jump to its section.</p>
+        {/* Phones and tablets: the stages as a compact wrapped line. */}
+        <Chips stages={stages} active={active} className={`flex flex-wrap gap-y-1.5 ${at.chips}`} />
+        <ol className={`max-w-xl flex-col ${at.boxes} ${at.ol}`}>
           {stages.map((s, i) => {
             const on = isOn(s, active);
             return (
-              <li key={s.title} className={`a-up flex min-w-0 flex-col ${at.li}`} style={{ ...d(i * 70), flexGrow: s.grow }}>
+              <li key={s.title} className={`flex min-w-0 flex-col ${at.li}`} style={{ flexGrow: s.grow }}>
                 {i > 0 && (
                   <div aria-hidden="true" className={`flex shrink-0 items-center justify-center self-center py-0.5 text-faint ${at.conn}`}>
                     <svg viewBox="0 0 16 16" className={`size-4 rotate-90 ${at.arrow}`}>
@@ -101,10 +120,6 @@ export function Workflow({ stages, sectionIds, label, horizontalAt = "lg" }: Pro
                     on ? "border-signal bg-signal/10" : s.output ? "border-text/40 bg-raised hover:border-text" : "border-line bg-surface hover:border-muted"
                   }`}
                 >
-                  <span aria-hidden="true" className={`font-mono text-xs ${on ? "text-signal" : "text-faint"}`}>
-                    {number[s.to]}
-                  </span>
-                  <span className="sr-only">Section {number[s.to]}: </span>
                   <span className="text-sm font-medium leading-snug text-text">{s.title}</span>
                   {s.detail && <span className={`text-xs leading-snug text-muted ${at.detail}`}>{s.detail}</span>}
                   {s.lanes && (
@@ -143,35 +158,45 @@ function Strip({ stages, active, show, label }: { stages: Stage[]; active: strin
     <nav
       aria-label={`${label}, compact`}
       inert={!show}
-      className={`no-print fixed inset-x-0 top-16 z-30 border-b border-line bg-bg/95 sm:bg-bg/90 sm:backdrop-blur transition-[opacity,translate] duration-300 motion-reduce:transition-none ${
+      className={`no-print fixed inset-x-0 top-16 z-30 border-b border-line bg-bg transition-[opacity,translate] duration-300 motion-reduce:transition-none ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
       }`}
     >
-      <ol
-        ref={list}
-        className="no-scrollbar relative mx-auto flex max-xl:[mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] max-w-[1240px] items-center gap-1 overflow-x-auto px-5 py-2 sm:px-8">
-        {stages.map((s, i) => {
-          const on = isOn(s, active);
-          return (
-            <li key={s.title} className="flex shrink-0 items-center gap-1">
-              {i > 0 && (
-                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 text-faint">
-                  <path d="M1 8h12M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              )}
-              <Link
-                to={{ hash: s.to }}
-                aria-current={on ? "step" : undefined}
-                className={`relative whitespace-nowrap rounded-full border px-2.5 py-1 text-xs before:absolute before:inset-x-0 before:-inset-y-[9px] before:content-[''] transition-colors motion-reduce:transition-none ${
-                  on ? "border-signal bg-signal/10 font-medium text-text" : "border-transparent text-muted hover:text-text"
-                }`}
-              >
-                {s.short ?? s.title}
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
+      <Chips
+        stages={stages}
+        active={active}
+        listRef={list}
+        className="no-scrollbar relative mx-auto max-w-[1240px] overflow-x-auto px-5 py-2 sm:px-8 max-xl:[mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)]"
+      />
     </nav>
+  );
+}
+
+/** The stages as small linked pills joined by arrows: the compact strip, and the workflow itself on narrow screens. */
+function Chips({ stages, active, className, listRef }: { stages: Stage[]; active: string; className: string; listRef?: React.Ref<HTMLOListElement> }) {
+  return (
+    <ol ref={listRef} className={`flex items-center gap-1 ${className}`}>
+      {stages.map((s, i) => {
+        const on = isOn(s, active);
+        return (
+          <li key={s.title} className="flex shrink-0 items-center gap-1">
+            {i > 0 && (
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 text-faint">
+                <path d="M1 8h12M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+            <Link
+              to={{ hash: s.to }}
+              aria-current={on ? "step" : undefined}
+              className={`relative whitespace-nowrap rounded-full border px-2.5 py-1 text-xs before:absolute before:inset-x-0 before:-inset-y-[9px] before:content-[''] transition-colors motion-reduce:transition-none ${
+                on ? "border-signal bg-signal/10 font-medium text-text" : "border-line text-muted hover:text-text"
+              }`}
+            >
+              {s.short ?? s.title}
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

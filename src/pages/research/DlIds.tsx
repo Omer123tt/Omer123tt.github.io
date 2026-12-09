@@ -12,20 +12,46 @@ import {
   TwoStageDiagram,
 } from "../../diagrams/DlDiagrams";
 import { Workflow, type Stage } from "./Workflow";
-import { Bullets, Step, StudyBody, StudyHeader, StudyNext, type StepDef } from "./StudyLayout";
+import { Bullets, Part, Step, StudyBody, StudyContact, StudyHeader, StudyNext, type PartDef, type StepDef } from "./StudyLayout";
 
-const steps: StepDef[] = [
-  { id: "data", title: "Two levels of imbalance" },
-  { id: "rebalance", title: "Rebalancing in two stages" },
-  { id: "selection", title: "Selection in three layers" },
-  { id: "vote", title: "The final vote" },
-  { id: "features", title: "What the features catch" },
-  { id: "model", title: "The 1D-CNN" },
-  { id: "results", title: "Results" },
-  { id: "honest", title: "An honest finding" },
-  { id: "next", title: "What I'd do next" },
-  { id: "learned", title: "What I learned" },
+const parts: PartDef[] = [
+  {
+    id: "part-question",
+    title: "The question and the data",
+    steps: [
+      { id: "data", title: "Two levels of imbalance" },
+      { id: "rebalance", title: "Rebalancing in two stages" },
+    ],
+  },
+  {
+    id: "part-method",
+    title: "Method",
+    steps: [
+      { id: "selection", title: "Selection in three layers" },
+      { id: "vote", title: "The final vote" },
+      { id: "features", title: "What the features catch" },
+      { id: "model", title: "The 1D-CNN" },
+    ],
+  },
+  {
+    id: "part-evidence",
+    title: "Evidence",
+    steps: [
+      { id: "results", title: "Results" },
+      { id: "honest", title: "What rebalancing did not fix" },
+    ],
+  },
+  {
+    id: "part-after",
+    title: "Afterwards",
+    steps: [
+      { id: "next", title: "What I'd do next" },
+      { id: "learned", title: "What I learned" },
+    ],
+  },
 ];
+const steps: StepDef[] = parts.flatMap((p) => p.steps);
+const P = Object.fromEntries(parts.map((p) => [p.id, p]));
 const flow: Stage[] = [
   { title: "CICIoT2023", detail: "39 features", to: "data" },
   { title: "Two-stage rebalancing", short: "Rebalancing", detail: "200k cap, then 70:30", to: "rebalance", grow: 1.15 },
@@ -39,7 +65,7 @@ const flow: Stage[] = [
   { title: "34 classes", detail: "benign + 33 attacks", to: "results", sections: ["results", "honest"], output: true },
 ];
 const sectionIds = steps.map((s) => s.id);
-const S = Object.fromEntries(steps.map((s, i) => [s.id, { step: s, n: i + 1 }]));
+const S = Object.fromEntries(steps.map((s) => [s.id, { step: s }]));
 const CNN = dl.results.find((r) => r.short === "1D-CNN")!;
 const title = projects.find((p) => p.id === "dl")!.title;
 
@@ -47,21 +73,26 @@ export function DlIds() {
   return (
     <article className="pt-16">
       <StudyHeader
-        eyebrow="Case study · B.Tech major project · March 2026"
         title={title}
         summary="On CICIoT2023, five feature-selection methods vote 39 traffic features down to 15, and a compact 1D-CNN classifies 34 traffic classes. It extends my Springer paper to a harder dataset, and tests whether a small neural network can beat a linear model on the same compact features."
-        byline={<>With Abubakar Yusuf · supervised by Dr. Raj Vikram · C.V. Raman Global University</>}
+        byline={
+          <>
+            <p>B.Tech major project, C.V. Raman Global University, March 2026.</p>
+            <p>With Abubakar Yusuf, supervised by Dr. Raj Vikram.</p>
+          </>
+        }
         facts={[
-          { value: `${CNN.accuracy}%`, label: "accuracy" },
-          { value: `${CNN.weightedF1}%`, label: "weighted F1" },
           { value: `${CNN.macroF1}%`, label: "macro F1" },
+          { value: `${CNN.weightedF1}%`, label: "weighted F1" },
+          { value: `${CNN.accuracy}%`, label: "accuracy" },
           { value: "39 → 15", label: "features (61.5% smaller input)" },
           { value: "34", label: "classes: benign + 33 attack types" },
         ]}
         workflow={<Workflow stages={flow} sectionIds={sectionIds} label="Workflow of the project" horizontalAt="xl" />}
       />
 
-      <StudyBody steps={steps}>
+      <StudyBody parts={parts}>
+        <Part part={P["part-question"]}>
         <Step {...S.data} diagram={<ImbalanceDiagram />}>
           <p>
             <a href="https://www.unb.ca/cic/datasets/iotdataset-2023.html" target="_blank" rel="noreferrer" className="link">
@@ -86,6 +117,9 @@ export function DlIds() {
           </p>
         </Step>
 
+        </Part>
+
+        <Part part={P["part-method"]}>
         <Step {...S.selection} diagram={<SelectionDiagram />}>
           <p>
             Three layers, five methods. A filter layer scores features with mutual information and ANOVA, penalising redundancy and sparsity. An embedded
@@ -113,6 +147,9 @@ export function DlIds() {
           </p>
         </Step>
 
+        </Part>
+
+        <Part part={P["part-evidence"]} tone>
         <Step {...S.results} diagram={<DlResultsDiagram />}>
           <p>
             The 1D-CNN scored {CNN.accuracy}% accuracy and {CNN.weightedF1}% weighted F1, and each step from LR to MLP to CNN improved all three scores, so the gain
@@ -129,7 +166,11 @@ export function DlIds() {
           </p>
         </Step>
 
-        <Step {...S.next}>
+        </Part>
+
+        <Part part={P["part-after"]}>
+        <div className="grid gap-12 md:grid-cols-2">
+        <Step {...S.next} compact>
           <Bullets
             items={[
               "Target the minority classes: class-weighted loss, focal loss, or hierarchical detection (family first, then attack type).",
@@ -148,15 +189,19 @@ export function DlIds() {
           </p>
         </Step>
 
-        <Step {...S.learned}>
+        <Step {...S.learned} compact>
           <Bullets
             items={[
-              "On 34 imbalanced classes, macro F1 is the honest number; accuracy can hide whole attack types.",
+              "On 34 imbalanced classes, macro F1 is the number to watch; accuracy can hide whole attack types.",
               "Agreement between very different selectors (statistics, models, swarms) gives a stable, explainable feature set.",
               "A small 1D-CNN can add real accuracy over a linear model on the same 15 features, at a cost in inference time.",
             ]}
           />
         </Step>
+        </div>
+        </Part>
+
+        <StudyContact topic="this project" />
       </StudyBody>
 
       <StudyNext to="/research/iot-ids/" label="Previous: the Springer paper" title="A Lightweight and Adaptive Intrusion Detection Framework for IoT" direction="previous" />

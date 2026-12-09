@@ -9,9 +9,9 @@ export const profile = {
   fullName: "Omer Kamal Mohammed Abdalrhman",
   title: "IoT Security Researcher",
   titleInline: "IoT security researcher",
-  subtitle: "Intrusion detection · Machine learning for security · GRC",
+  subtitle: "Intrusion detection, machine learning for security and GRC",
   status: "Open to a research Master's (2027) and entry-level cybersecurity roles",
-  location: "Odisha, India · from Sudan",
+  location: "Odisha, India (from Sudan)",
   headline: "Security small enough to fit.",
   intro:
     "Every camera, sensor and smart meter on a network is another way in, and most are too small to run normal security software. I build intrusion detection that is light enough to run on them. My first paper, in press with Springer, classifies IoT traffic with 99.89% accuracy and 93.45% macro F1 using only 10 features.",
@@ -63,7 +63,7 @@ export const skills: SkillGroup[] = [
     name: "Machine learning",
     items: [
       { name: "Feature selection", usedIn: "Consensus selection, Borda voting" },
-      { name: "Ant Colony · Grey Wolf · PSO", usedIn: "ACO and GWO in both projects; PSO in the B.Tech project (tried in the paper)" },
+      { name: "Ant Colony, Grey Wolf, PSO", usedIn: "ACO and GWO in both projects; PSO in the B.Tech project (tried in the paper)" },
       { name: "Random Forest, Logistic Regression", usedIn: "Springer paper" },
       { name: "1D-CNN, MLP", usedIn: "B.Tech major project" },
       { name: "Imbalanced data", usedIn: "CICIoT2023, 34 traffic classes" },
@@ -75,11 +75,11 @@ export const skills: SkillGroup[] = [
     items: [
       { name: "Python", usedIn: "All research work" },
       { name: "scikit-learn", usedIn: "Springer paper" },
-      { name: "C · C++", usedIn: "Bank Management System" },
+      { name: "C, C++", usedIn: "Bank Management System" },
       { name: "Java", usedIn: "Online Voting System" },
       { name: "SQL" },
-      { name: "Linux · Git · GitHub" },
-      { name: "Jupyter · Colab · VS Code" },
+      { name: "Linux, Git, GitHub" },
+      { name: "Jupyter, Colab, VS Code" },
     ],
   },
   {
@@ -120,7 +120,7 @@ export const timeline: TimelineItem[] = [
     date: "2025 – Jan 2026",
     kind: "Research",
     title: "Undergraduate Researcher, IoT Intrusion Detection",
-    place: "C.V. Raman Global University · supervisor Dr. Mhamad Bakro",
+    place: "C.V. Raman Global University (supervisor: Dr. Mhamad Bakro)",
     text: "Part-time research that led to a first-author Springer paper.",
     points: [
       "Designed consensus feature selection with Random Forest, Ant Colony and Grey Wolf",
@@ -132,7 +132,7 @@ export const timeline: TimelineItem[] = [
     date: "Jul – Aug 2025",
     kind: "Work",
     title: "Cybersecurity Intern",
-    place: "Pinnacle Labs · virtual",
+    place: "Pinnacle Labs (virtual)",
     text: "Four-week internship with practical tasks in threat detection, security analysis and incident response.",
     points: ["Certificate awarded with commendable performance (ID PL/2025/JULP1/304)"],
   },
@@ -176,7 +176,7 @@ export const projects: Project[] = [
     id: "paper",
     featured: true,
     figure: "consensus",
-    kind: "Springer LNNS · first author",
+    kind: "First-author paper, Springer LNNS",
     year: "2026",
     title: "A Lightweight and Adaptive Intrusion Detection Framework for IoT Using Smart Feature Selection",
     summary:
@@ -212,9 +212,9 @@ export const projects: Project[] = [
     repo: "https://github.com/Omer123tt/iot-ids-research/tree/main/dl-ciciot2023",
     slug: "dl-ids",
     stats: [
-      { value: "90.72%", label: "accuracy" },
-      { value: "89.42%", label: "weighted F1" },
       { value: "41.44%", label: "macro F1" },
+      { value: "89.42%", label: "weighted F1" },
+      { value: "90.72%", label: "accuracy" },
     ],
   },
   {
@@ -353,25 +353,6 @@ export const achievements = [
   { title: "10/10 SGPA in the final semester", text: "Graduated with a CGPA of 8.09." },
 ];
 
-export const services = [
-  {
-    title: "IoT intrusion detection prototypes",
-    text: "Build and test detection models on public IoT datasets, sized for devices with little memory and power.",
-  },
-  {
-    title: "Feature selection for security data",
-    text: "Find the small set of traffic features that carries the signal, using swarm methods and model-based ranking.",
-  },
-  {
-    title: "Security analysis support",
-    text: "Threat detection, log and traffic review, and incident response tasks at an entry level.",
-  },
-  {
-    title: "Research collaboration",
-    text: "Experiments, evaluation and paper writing for IoT security and ML-for-security work.",
-  },
-];
-
 export const nav = [
   { id: "about", label: "About" },
   { id: "projects", label: "Research" },
@@ -411,17 +392,17 @@ export const audiences = {
   default: {
     status: profile.status,
     cta: { label: "Read the research", href: "#projects" },
-    order: ["about", "projects", "skills", "governance", "experience", "certificates", "services"],
+    order: ["about", "projects", "skills", "governance", "experience", "certificates"],
   },
   research: {
     status: "Applying for a research Master's starting in 2027",
     cta: { label: "Read the paper", href: "/research/iot-ids/" },
-    order: ["projects", "about", "experience", "skills", "certificates", "governance", "services"],
+    order: ["projects", "about", "experience", "skills", "certificates", "governance"],
   },
   gulf: {
     status: "Open to entry-level cybersecurity and GRC roles in the Gulf",
     cta: { label: "See how I work with GRC", href: "#governance" },
-    order: ["about", "governance", "skills", "experience", "projects", "certificates", "services"],
+    order: ["about", "governance", "skills", "experience", "projects", "certificates"],
   },
 } as const;
 export type Audience = keyof typeof audiences;

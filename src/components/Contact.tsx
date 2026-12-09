@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Check, Copy, Download, Send } from "lucide-react";
+import { Check, Copy, Download } from "lucide-react";
 import { profile } from "../data/profile";
 import { GitHubIcon, LinkedInIcon } from "./Brand";
 
@@ -117,24 +117,28 @@ export function Contact() {
     <section id="contact" aria-labelledby="contact-title" className="lazy-section border-t border-line bg-surface">
       <div className="mx-auto grid max-w-[1240px] gap-14 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <h2 id="contact-title" className="display text-[clamp(2.6rem,6vw,4.75rem)] font-[680]">
-            Let's talk about securing small devices.
+          <h2 id="contact-title" className="h2">
+            Contact
           </h2>
           <p className="measure mt-6 text-muted">
-            Supervisors, recruiters and fellow researchers are all welcome. Email is the quickest way to reach me.
+            I'm looking for a research Master's from 2027 and entry-level roles in cybersecurity or GRC. Supervisors, recruiters and fellow
+            researchers are all welcome; email is the quickest way to reach me.
           </p>
 
           <div className="mt-10 flex flex-wrap items-center gap-3">
-            <a href={`mailto:${profile.email}`} className="link inline-flex min-h-11 items-center font-display text-xl font-medium tracking-tight sm:text-2xl">
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-flex min-h-11 items-center font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-semibold tracking-tight underline decoration-signal decoration-2 underline-offset-[0.18em] transition-colors hover:text-signal"
+            >
               {profile.email}
             </a>
             <button
               type="button"
               onClick={copyEmail}
-              aria-label="Copy email address"
-              className="grid size-11 place-items-center rounded-full border border-line text-muted transition-colors hover:text-text"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm text-muted transition-colors hover:border-text hover:text-text"
             >
-              {copied ? <Check className="size-4 text-signal" /> : <Copy className="size-4" />}
+              {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+              {copied ? "Copied" : "Copy"}
             </button>
             <span className="sr-only" aria-live="polite">
               {copied ? "Email address copied" : ""}
@@ -160,7 +164,13 @@ export function Contact() {
           </ul>
         </div>
 
-        <form onSubmit={onSubmit} className="grid content-start gap-5 self-start lg:col-span-6 lg:col-start-7" noValidate>
+        <form onSubmit={onSubmit} aria-labelledby="draft-title" className="grid content-start gap-5 self-start lg:col-span-6 lg:col-start-7" noValidate>
+          <div>
+            <h3 id="draft-title" className="h3 text-xl">
+              {profile.web3formsKey ? "Send a message" : "Draft an email"}
+            </h3>
+            {!profile.web3formsKey && <p className="mt-1 text-sm text-muted">Fill this in and your email app opens with the message ready to send.</p>}
+          </div>
           <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} aria-hidden="true" />
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="grid gap-2">
@@ -188,9 +198,8 @@ export function Contact() {
             <button
               type="submit"
               disabled={status.kind === "sending"}
-              className="inline-flex items-center gap-2 rounded-full bg-signal px-7 py-3 font-medium text-signal-ink transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+              className="inline-flex min-h-11 items-center rounded-full bg-signal px-6 py-3 font-medium text-signal-ink transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 motion-reduce:transition-none"
             >
-              <Send className="size-4" aria-hidden="true" />
               {status.kind === "sending" ? "Sending…" : profile.web3formsKey ? "Send message" : "Open in my email app"}
             </button>
             <p
